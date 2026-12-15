@@ -200,7 +200,6 @@ body.m .ttitle{width:7ch}
     <div id="lensr"></div>
     <div class="L" id="phoneL"><div class="phone" id="phone"><div class="scr"><img src="img/app.jpg" alt="Feed do app @work"><img id="app2" src="img/app2.jpg" alt="Tela Conectar do app @work" style="opacity:0"></div></div></div>
     <div class="L final" id="final" style="opacity:0"><h2><span><i>Seu próximo negócio</i></span><span><i>pode estar <b class="k" style="font-weight:500">ao seu lado.</b></i></span></h2><div class="cta"><a class="btn" href="#">↓ Baixar o app</a><span class="lab" style="color:var(--muted)">Grátis · iPhone</span></div></div>
-    <div class="post" id="post"><div class="lab" style="font-size:9px;opacity:.6">Lançamento</div><div class="v">Goiânia, GO</div><div class="lab" style="font-size:9px;opacity:.6">Brasil · 2026</div></div>
     <div class="prov lab" id="prov">Goiânia, GO</div>
     <div class="cap" id="cap"><div class="lab no" id="capN"></div><p id="capT"></p></div>
   </div>
@@ -391,7 +390,7 @@ function update(dt) {
   city.style.boxShadow = `0 40px 100px rgba(8,9,11,${.28 * (1 - tr)})`;
   $('cityIa').style.opacity = io(seg(tr, .2, .7));
   $('cityL').style.opacity = 1 - io(seg(tr, .6, 1));
-  $('post').style.opacity = $('prov').style.opacity = (ht < 0 ? 0 : ease((ht - .6) / .5)) * (1 - seg(p, .04, .1));
+  $('prov').style.opacity = (ht < 0 ? 0 : ease((ht - .6) / .5)) * (1 - seg(p, .04, .1));
 
   // lente só no começo
   const lensK = (ht < 0 ? 0 : ease((ht - 1) / .6)) * (1 - seg(p, .02, .08));
