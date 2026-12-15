@@ -279,7 +279,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = t => 1 - Math.pow(1 - clamp(t), 3);
 const io = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const seg = (p, a, b) => clamp((p - a) / (b - a));
-let T = 0;
+let T = 0, IDLE = false;
 
 /* carregamento real */
 const imgs = [...document.images].filter(i => i.loading !== 'lazy'); let ok = 0; const total = imgs.length + 1;
@@ -334,7 +334,7 @@ function drawRadar(c, k, show, size) {
 
 /* entrada */
 const mouse = { x: innerWidth * .58, y: innerHeight * .48, lx: innerWidth * .58, ly: innerHeight * .48 };
-addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+let lastMove = -99; addEventListener('pointermove', e => { mouse.x = mouse.rx = e.clientX; mouse.y = mouse.ry = e.clientY; if (e.pointerType === 'mouse') lastMove = T; });
 window.__touch = (x, y) => { mouse.x = x; mouse.y = y; };
 const cur = $('cur');
 
@@ -366,6 +366,9 @@ function update(dt) {
   if (SMOOTH) $('stage').style.transform = `translate3d(0,${clamp(sy - st.offsetTop, 0, st.offsetHeight - H)}px,0)`;
   const p = clamp((sy - st.offsetTop) / (st.offsetHeight - H));
   extras(dt, vel, H, W); extras2(dt, H, W);
+  // anima sozinho: sem mouse (ou no celular), um ponteiro automático passeia pela tela
+  IDLE = (!REC || Q.has('idle')) && (M || T - lastMove > 2.5);
+  if (IDLE) { mouse.x = W * (.5 + .2 * Math.sin(T * .45) + .06 * Math.sin(T * 1.3)); mouse.y = H * (.5 + .15 * Math.sin(T * .33 + 1)); }
   mouse.lx += (mouse.x - mouse.lx) * Math.min(1, dt * 7); mouse.ly += (mouse.y - mouse.ly) * Math.min(1, dt * 7);
   const mx = mouse.lx / W - .5, my = mouse.ly / H - .5;
 
@@ -382,7 +385,7 @@ function update(dt) {
   if (paperOp > 0) drawTopo($('topo'), mx, my);
   document.body.classList.toggle('dark', paperOp < .5);
   const intro = ht < 0 ? 0 : io(ht / 1.2);
-  const cs = (.86 + intro * .14) * (1 + io(tr) * .5);
+  const cs = (.86 + intro * .14) * (1 + io(tr) * .5) * (1 + .025 * Math.sin(T * .35));
   const city = $('city');
   city.style.transform = `translate(calc(-50% + ${mx * 12}px),calc(-50% + ${my * 8}px)) scale(${cs})`;
   city.style.boxShadow = `0 40px 100px rgba(8,9,11,${.28 * (1 - tr)})`;
@@ -406,10 +409,11 @@ function update(dt) {
 
   // 3. celular com o app
   const phone = $('phone');
-  const py = (1 - io(ph)) * 110 - io(fn) * 8;
+  const py = (1 - io(ph)) * 110 - io(fn) * 8 + Math.sin(T * 1.1) * .8;
   phone.style.transform = `translate(-50%,calc(-50% + ${py}vh)) rotate(${(1 - io(ph)) * 6}deg) scale(${1 - io(fn) * .15})`;
   $('phoneL').style.opacity = io(seg(ph, 0, .3)) * (1 - io(seg(fn, 0, .6)));
-  $('app2').style.opacity = io(sw);
+  autoSw += (((ph > .98 && sw < .02 && Math.sin(T * .7) > .2) ? 1 : 0) - autoSw) * Math.min(1, dt * 3);
+  $('app2').style.opacity = Math.max(io(sw), autoSw);
 
   // 4. frase final
   $('final').style.opacity = io(seg(fn, .2, .6));
@@ -425,7 +429,7 @@ function update(dt) {
   $('cap').style.color = paperOp > .5 ? 'var(--ink)' : 'var(--white)';
   dots.forEach((d, i) => d.classList.toggle('on', i === ci));
 
-  if (!M) cur.style.transform = `translate(${mouse.x}px,${mouse.y}px)`;
+  if (!M) cur.style.transform = `translate(${IDLE ? (mouse.rx ?? -99) : mouse.x}px,${IDLE ? (mouse.ry ?? -99) : mouse.y}px)`;
 }
 
 /* v6: rolagem suave, faixas, manifesto, rodapé, botões magnéticos */
@@ -437,7 +441,7 @@ const words2 = [['Ofereço', 'o'], ['Procuro', 's'], ['Oportunidade', 'p']];
 const fill = (el, html) => { el.innerHTML = `<div class="tr">${html}${html}</div>`; return el.firstChild; };
 const tr1 = fill($('b1'), words1.map(w => `<span>${w}</span><span class="dot">·</span>`).join(''));
 const tr2 = fill($('b2'), words2.map(([w, c]) => `<span class="${c}">${w}</span><span class="dot">·</span>`).join('').repeat(2));
-let o1 = 0, o2 = 0, skew = 0, maniAt = -1, footAt = -1;
+let autoSw = 0, o1 = 0, o2 = 0, skew = 0, maniAt = -1, footAt = -1;
 const mags = M ? [] : [...document.querySelectorAll('.btn,.sq')].map(el => ({ el, x: 0, y: 0 }));
 function extras(dt, vel, H, W) {
   const v = clamp(vel / 2500, -1.5, 1.5);
@@ -471,11 +475,16 @@ const halves = [...document.querySelectorAll('.half')];
 let splitOn = 0; const setHalf = i => { splitOn = i; halves.forEach((h, k) => { h.classList.toggle('on', k === i); if (!M) h.style.flex = k === i ? '1.7' : '.6'; }); };
 setHalf(0);
 halves.forEach((h, k) => { h.addEventListener('mouseenter', () => setHalf(k)); h.addEventListener('click', () => setHalf(k)); });
-const how = $('how'), gtrack = $('gtrack'); let gx = 0, gv = 0, drag = null, howAt = -1;
+const how = $('how'), gtrack = $('gtrack'); let gx = 0, gv = 0, drag = null, howAt = -1, lastDrag = -99, gdir = 1;
 how.addEventListener('pointerdown', e => { drag = { x: e.clientX, gx, t: performance.now() }; how.setPointerCapture(e.pointerId); how.style.cursor = 'grabbing'; });
 how.addEventListener('pointermove', e => { if (!drag) return; const nx = drag.gx + (e.clientX - drag.x); gv = (nx - gx) / Math.max(1, performance.now() - drag.t) * 16; drag.t = performance.now(); gx = nx; });
-const endDrag = () => { drag = null; how.style.cursor = ''; }; how.addEventListener('pointerup', endDrag); how.addEventListener('pointercancel', endDrag);
+const endDrag = () => { drag = null; how.style.cursor = ''; lastDrag = T; }; how.addEventListener('pointerup', endDrag); how.addEventListener('pointercancel', endDrag);
 const rows = [...document.querySelectorAll('.pl-row')], pf = document.body.appendChild($('pfloat')), pimgs = [...pf.children]; let pfx = 0, pfy = 0, pfo = 0;
+const rv = [...document.querySelectorAll('#how h3, #priv h3, .half > div, .gi, .pl-row, .ttitle, .tq')].map(el => ({ el, at: -1 }));
+rv.forEach(o => { o.el.style.opacity = 0; });
+function revealAll(H) { let k = 0; rv.forEach(o => { const b = o.el.getBoundingClientRect();
+  if (o.at < 0 && b.top < H * .88 && b.bottom > 0 && b.left < innerWidth) o.at = T + (k++) * .08;
+  if (o.at >= 0) { const e = ease((T - o.at) / .9); o.el.style.opacity = e; o.el.style.translate = `0 ${(1 - e) * 40}px`; } }); }
 function extras2(dt, H, W) {
   // trilha lateral presa
   const tr = trail.offsetTop - sy, tlen = trail.offsetHeight - H;
@@ -483,21 +492,23 @@ function extras2(dt, H, W) {
   const tp = clamp(-tr / tlen);
   const maxX = ttrack.scrollWidth - W;
   ttrack.style.transform = `translate3d(${-tp * maxX}px,0,0)`;
-  tits.forEach(el => { const r = el.getBoundingClientRect(); const c = (r.left + r.width / 2) / W - .5; el.firstChild.style.transform = `translate3d(${-c * 60 * (+el.dataset.sp)}px,0,0) scale(${1 + Math.abs(c) * .06})`; });
+  tits.forEach(el => { const r = el.getBoundingClientRect(); const c = (r.left + r.width / 2) / W - .5; el.firstChild.style.transform = `translate3d(${-c * 60 * (+el.dataset.sp) + Math.sin(T * .3 + +el.dataset.sp * 9) * 14}px,0,0) scale(${1.02 + Math.abs(c) * .06 + .03 * Math.sin(T * .25 + +el.dataset.sp * 5)})`; });
   // galeria por arraste com inércia
   const gmax = Math.max(0, gtrack.scrollWidth - W);
   if (REC) { if (howAt < 0 && how.offsetTop - sy < H * .2) howAt = T; const tg = howAt < 0 ? 0 : -gmax * io((T - howAt - .6) / 4); gx += (tg - gx) * Math.min(1, dt * 4); }
-  else if (!drag) { gx += gv; gv *= Math.pow(.9, dt * 60); }
+  else if (!drag) { gx += gv; gv *= Math.pow(.9, dt * 60);
+    const vis = how.offsetTop - sy < H && how.offsetTop + how.offsetHeight - sy > 0;
+    if (vis && Math.abs(gv) < .5 && T - lastDrag > 3) { gx -= dt * 40 * gdir; if (gx < -gmax) gdir = -1; if (gx > 0) gdir = 1; } }
   if (gx > 0) gx += (0 - gx) * Math.min(1, dt * 8); if (gx < -gmax) gx += (-gmax - gx) * Math.min(1, dt * 8);
   gtrack.style.transform = `translate3d(${gx}px,0,0)`;
   // ofereço/procuro: no vídeo, segue o mouse
-  if (REC && !M) { const r = $('split').getBoundingClientRect(); if (r.top < H * .5 && r.bottom > H * .5) { const k = mouse.x < W * .5 ? 0 : 1; if (k !== splitOn) setHalf(k); } }
+  if ((REC || IDLE) && !M) { const r = $('split').getBoundingClientRect(); if (r.top < H * .5 && r.bottom > H * .5) { const k = mouse.x < W * .5 ? 0 : 1; if (k !== splitOn) setHalf(k); } }
   // lista de privacidade com imagem no cursor
   let act = -1;
-  if (!M) rows.forEach((r, i) => { const b = r.getBoundingClientRect(); const on = mouse.y > b.top && mouse.y < b.bottom; r.classList.toggle('on', on); if (on) act = +r.dataset.i; });
-  else rows.forEach(r => { const b = r.getBoundingClientRect(); const on = b.top < H * .55 && b.bottom > H * .45; r.classList.toggle('on', on); });
+  rows.forEach((r, i) => { const b = r.getBoundingClientRect(); const on = mouse.y > b.top && mouse.y < b.bottom; r.classList.toggle('on', on); if (on && !M) act = +r.dataset.i; });
+  revealAll(H);
   pfo += ((act >= 0 ? 1 : 0) - pfo) * Math.min(1, dt * 10);
-  pfx += (mouse.x + 40 - pfx) * Math.min(1, dt * 9); pfy += (mouse.y - 180 - pfy) * Math.min(1, dt * 9);
+  pfx += (Math.max(mouse.x + 40, W * .62) - pfx) * Math.min(1, dt * 9); pfy += (mouse.y - 180 - pfy) * Math.min(1, dt * 9);
   pf.style.opacity = pfo; pf.style.transform = `translate(${pfx}px,${pfy}px) rotate(${(mouse.x - pfx + 40) * .03}deg)`;
   if (act >= 0) pimgs.forEach((im, i) => im.classList.toggle('on', i === act));
 }
