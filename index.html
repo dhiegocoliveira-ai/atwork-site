@@ -32,9 +32,7 @@ a{color:inherit;text-decoration:none}
 .city{position:absolute;left:50%;top:54%;width:min(76vh,86vw);aspect-ratio:1;border-radius:50%;overflow:hidden;transform:translate(-50%,-50%);box-shadow:0 40px 100px rgba(8,9,11,.28);will-change:transform}
 .city img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .city .ia{opacity:0}
-#lens{position:absolute;inset:0;pointer-events:none}
-#lens .city{box-shadow:none}
-#lensr{position:absolute;border:1px dashed rgba(125,240,200,.9);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#lens{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .phone{position:absolute;left:50%;top:50%;height:min(78vh,170vw);aspect-ratio:9/19.5;border-radius:6.2vh;background:#0B0C0E;padding:1.2vh;box-shadow:0 50px 120px rgba(0,0,0,.6),inset 0 0 0 1px #2a2d33;transform:translate(-50%,60vh)}
 .phone .scr{position:relative;width:100%;height:100%;border-radius:5.2vh;overflow:hidden;background:#08090B}
 .phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 60%}
@@ -186,7 +184,7 @@ body.dark #ring{color:var(--white)}
 #cur i{transition:transform .3s var(--out)}
 #cur.on i{transform:scale(0)}
 body.m #ring,body.m #cur{display:none}
-.roll{display:inline-block;height:1.25em;line-height:1.25em;overflow:hidden;vertical-align:middle}
+.roll{display:inline-block;white-space:nowrap;height:1.25em;line-height:1.25em;overflow:hidden;vertical-align:middle}
 .roll>span{display:block;transition:transform .55s var(--io)}
 .roll>span::after{content:attr(data-t);display:block}
 @media (hover:hover){
@@ -265,8 +263,8 @@ body.m #ring,body.m #cur{display:none}
     <div class="L" id="paper"><canvas id="topo"></canvas></div>
     <div class="L" id="radarL" style="opacity:0"><canvas id="radar"></canvas></div>
     <div class="L" id="cityL"><div class="city" id="city"><img src="img/goiania.jpg" alt="Goiânia"><img class="ia" id="cityIa" src="img/goiania-ia.jpg" alt=""></div></div>
-    <div class="L" id="lens"><div class="city"><img src="img/goiania-ia.jpg" alt=""></div></div>
-    <div id="lensr"></div>
+    <canvas id="lens"></canvas>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 26 -11"/></filter></svg>
     <div class="L" id="phoneL"><div class="phone" id="phone"><div class="scr"><img src="img/app.jpg" alt="Feed do app @work"><img id="app2" src="img/app2.jpg" alt="Tela Conectar do app @work" style="opacity:0"></div></div></div>
     <div class="L final" id="final" style="opacity:0"><h2><span><i>Seu próximo negócio</i></span><span><i>pode estar <b class="k" style="font-weight:500">ao seu lado.</b></i></span></h2><div class="cta"><a class="btn" href="https://apps.apple.com/br/app/id6829522088">↓ Baixar o app</a><span class="lab" style="color:var(--muted)">Grátis · iPhone</span></div></div>
     <div class="prov lab" id="prov">Goiânia, GO</div>
@@ -401,6 +399,36 @@ function drawRadar(c, k, show, size) {
   x.fillText('RAIO DE 100 M', cx, cy - R * (.92 + .08 * k) - 10);
 }
 
+/* lente líquida: sob o cursor, uma mancha orgânica revela a outra Goiânia e deixa rastro */
+const lensC = $('lens'), lensM = document.createElement("canvas"), lt = [];
+let lensOn = true;
+function drawLens(LR, cr) {
+  const [x, w, h] = fit(lensC);
+  if (LR < 2) { if (lensOn) { x.clearRect(0, 0, w, h); lt.length = 0; lensOn = false; } return; }
+  lensOn = true;
+  const hx = mouse.lx, hy = mouse.ly, last = lt[lt.length - 1];
+  if (!last || Math.hypot(hx - last.x, hy - last.y) > 3) lt.push({ x: hx, y: hy, t: T });
+  while (lt.length && T - lt[0].t > .55) lt.shift();
+  // máscara: círculos do rastro + gotas em volta da cabeça, colados pelo filtro "goo"
+  if (lensM.width !== w || lensM.height !== h) { lensM.width = w; lensM.height = h; }
+  const m = lensM.getContext('2d'); m.clearRect(0, 0, w, h);
+  if (typeof m.filter === 'string') m.filter = 'url(#goo)';
+  m.fillStyle = '#000'; m.beginPath();
+  const blob = (cx, cy, r) => { if (r > 1) { m.moveTo(cx + r, cy); m.arc(cx, cy, r, 0, Math.PI * 2); } };
+  lt.forEach(pt => blob(pt.x, pt.y, LR * Math.pow(1 - (T - pt.t) / .55, .9) * .8));
+  blob(hx, hy, LR * (1 + .04 * Math.sin(T * 2.3)));
+  for (let i = 0; i < 4; i++) { const a = T * (1.1 + i * .23) + i * 1.9, d = LR * (.55 + .12 * Math.sin(T * 1.7 + i));
+    blob(hx + Math.cos(a) * d, hy + Math.sin(a) * d, LR * (.42 + .08 * Math.sin(T * 2.1 + i * 2))); }
+  m.fill(); m.filter = 'none';
+  // desenha a máscara e pinta a imagem só dentro dela, recortada pelo círculo da cidade
+  x.clearRect(0, 0, w, h);
+  const img = $('cityIa'), iw = img.naturalWidth || 1, ih = img.naturalHeight || 1, s = Math.max(cr.width / iw, cr.height / ih);
+  x.save(); x.beginPath(); x.arc(cr.left + cr.width / 2, cr.top + cr.height / 2, cr.width / 2, 0, Math.PI * 2); x.clip();
+  x.drawImage(img, cr.left + (cr.width - iw * s) / 2, cr.top + (cr.height - ih * s) / 2, iw * s, ih * s);
+  x.restore();
+  x.globalCompositeOperation = 'destination-in'; x.drawImage(lensM, 0, 0, w, h); x.globalCompositeOperation = 'source-over';
+}
+
 /* entrada */
 const mouse = { x: innerWidth * .58, y: innerHeight * .48, lx: innerWidth * .58, ly: innerHeight * .48 };
 let lastMove = -99; addEventListener('pointermove', e => { mouse.x = mouse.rx = e.clientX; mouse.y = mouse.ry = e.clientY; if (e.pointerType === 'mouse') lastMove = T; });
@@ -463,11 +491,9 @@ function update(dt) {
   $('prov').style.opacity = (ht < 0 ? 0 : ease((ht - .6) / .5)) * (1 - seg(p, .04, .1));
 
   // lente só no começo
-  const lensK = (ht < 0 ? 0 : ease((ht - 1) / .6)) * (1 - seg(p, .02, .08));
-  const LR = (M ? 100 : 130) * lensK;
-  const lens = $('lens'); lens.firstElementChild.style.transform = city.style.transform;
-  lens.style.webkitMaskImage = lens.style.maskImage = `radial-gradient(circle ${LR}px at ${mouse.lx}px ${mouse.ly}px,#000 ${Math.max(0, LR - 1.5)}px,transparent ${LR}px)`;
-  const lr = $('lensr'); lr.style.left = mouse.lx + 'px'; lr.style.top = mouse.ly + 'px'; lr.style.width = lr.style.height = LR * 2 + 'px'; lr.style.opacity = LR > 3 ? 1 : 0;
+  const lensK = (ht < 0 ? 0 : ease((ht - 1) / .6)) * (1 - seg(p, .06, .12));
+  const LR = (M ? 90 : 150) * lensK;
+  drawLens(LR, city.getBoundingClientRect());
 
   // 2. radar limpo
   const cityPx = city.getBoundingClientRect().width;
