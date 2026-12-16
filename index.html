@@ -24,7 +24,7 @@ a{color:inherit;text-decoration:none}
 #pre .n{position:absolute;right:26px;bottom:16px;font:300 64px/1 Geist;letter-spacing:-.05em}
 #pre .bar{position:absolute;left:0;bottom:0;height:2px;background:var(--mint);width:0}
 
-#story{position:relative;height:640vh}
+#story{position:relative;height:100vh;height:100svh}
 .stage{position:sticky;top:0;height:100vh;overflow:hidden}
 .L{position:absolute;inset:0;will-change:opacity,transform}
 #paper{background:var(--paper);will-change:clip-path}
@@ -459,6 +459,23 @@ const mqFill = (el, html) => { el.innerHTML = `<span>${html}</span>`.repeat(6); 
 mqFill($('mq1'), 'Rede profissional por proximidade');
 mqFill($('mq2'), AT + 'work');
 
+/* a história do início toca sozinha, em loop: pausa em cada cena e flui para a próxima */
+const STOPS = [[0, 5.5], [.13, 2.6], [.4, 3], [.585, 2.4], [.68, 2.6], [.93, 4.2]];   // [progresso, pausa em s]
+const MOVES = [3.2, 3.6, 3.2, 2, 3.6, 3.4];                                         // duração de cada passagem; a última volta ao início
+const LOOP = STOPS.reduce((a, s) => a + s[1], 0) + MOVES.reduce((a, b) => a + b, 0);
+function autoP(ht) {
+  if (ht < 0) return 0;
+  let t = ht % LOOP;
+  for (let i = 0; i < STOPS.length; i++) {
+    if (t < STOPS[i][1]) return STOPS[i][0];
+    t -= STOPS[i][1];
+    const to = i + 1 < STOPS.length ? STOPS[i + 1][0] : 0;
+    if (t < MOVES[i]) return STOPS[i][0] + (to - STOPS[i][0]) * io(t / MOVES[i]);
+    t -= MOVES[i];
+  }
+  return 0;
+}
+
 /* entrada */
 const mouse = { x: innerWidth * .58, y: innerHeight * .48, lx: innerWidth * .58, ly: innerHeight * .48 };
 let lastMove = -99; addEventListener('pointermove', e => { mouse.x = mouse.rx = e.clientX; mouse.y = mouse.ry = e.clientY; if (e.pointerType === 'mouse') lastMove = T; });
@@ -491,7 +508,7 @@ function update(dt) {
   else sy = tgt;
   const vel = (sy - psy) / Math.max(dt, 1e-3); psy = sy;
   if (SMOOTH) $('stage').style.transform = `translate3d(0,${clamp(sy - st.offsetTop, 0, st.offsetHeight - H)}px,0)`;
-  const p = clamp((sy - st.offsetTop) / (st.offsetHeight - H));
+  const p = autoP(ht);
   extras(dt, vel, H, W); extras2(dt, H, W);
   // anima sozinho: sem mouse (ou no celular), um ponteiro automático passeia pela tela
   IDLE = (!REC || Q.has('idle')) && (M || T - lastMove > 2.5);
@@ -623,7 +640,8 @@ function extras(dt, vel, H, W) {
 
 /* trilha, ofereço/procuro, galeria, privacidade */
 const trail = $('trail'), ttrack = $('ttrack'), tits = [...document.querySelectorAll('.tit')];
-const sizeTrail = () => { trail.style.height = (ttrack.scrollWidth - innerWidth + innerHeight) + 'px'; if (SMOOTH) $('spacer').style.height = wrap.offsetHeight + 'px'; };
+let trT = 0;
+const sizeTrail = () => { trail.style.height = innerHeight + 'px'; if (SMOOTH) $('spacer').style.height = wrap.offsetHeight + 'px'; };
 sizeTrail(); addEventListener('resize', sizeTrail); addEventListener('load', sizeTrail);
 const halves = [...document.querySelectorAll('.half')];
 let splitOn = 0; const setHalf = i => { splitOn = i; halves.forEach((h, k) => { h.classList.toggle('on', k === i); if (!M) h.style.flex = k === i ? '1.7' : '.6'; }); };
@@ -641,9 +659,11 @@ function revealAll(H) { let k = 0; rv.forEach(o => { const b = o.el.getBoundingC
   if (o.at >= 0) { const e = ease((T - o.at) / .9); o.el.style.opacity = e; o.el.style.translate = `0 ${(1 - e) * 40}px`; } }); }
 function extras2(dt, H, W) {
   // trilha lateral presa
-  const tr = trail.offsetTop - sy, tlen = trail.offsetHeight - H;
-  if (SMOOTH) $('tstage').style.transform = `translate3d(0,${clamp(-tr, 0, tlen)}px,0)`;
-  const tp = clamp(-tr / tlen);
+  // trilha de fotos anda sozinha, de um lado para o outro, enquanto está na tela
+  const tr = trail.offsetTop - sy;
+  if (tr < H && tr + H > 0) trT += dt;
+  const tper = Math.max(8, (ttrack.scrollWidth - W) / 75);
+  const tp = .5 - .5 * Math.cos(trT / tper * Math.PI);
   const maxX = ttrack.scrollWidth - W;
   ttrack.style.transform = `translate3d(${-tp * maxX}px,0,0)`;
   tits.forEach(el => { const r = el.getBoundingClientRect(); const c = (r.left + r.width / 2) / W - .5; el.firstChild.style.transform = `translate3d(${-c * 60 * (+el.dataset.sp) + Math.sin(T * .3 + +el.dataset.sp * 9) * 14}px,0,0) scale(${1.02 + Math.abs(c) * .06 + .03 * Math.sin(T * .25 + +el.dataset.sp * 5)})`; });
