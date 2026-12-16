@@ -27,7 +27,16 @@ a{color:inherit;text-decoration:none}
 #story{position:relative;height:640vh}
 .stage{position:sticky;top:0;height:100vh;overflow:hidden}
 .L{position:absolute;inset:0;will-change:opacity,transform}
-#paper{background:var(--paper)}
+#paper{background:var(--paper);will-change:clip-path}
+#mq{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;will-change:opacity}
+#mq .ln{white-space:nowrap;font:500 clamp(70px,12vw,210px)/.95 Geist,sans-serif;letter-spacing:-.06em;will-change:transform}
+#mq .ln span{display:inline-block;padding-right:.3em}
+#mq .l1{color:var(--mint);font-weight:300}
+#mq .l2{color:var(--white)}
+#mq svg{height:.74em;width:.74em;margin-right:.04em;vertical-align:-.04em}
+#heroName{position:absolute;left:0;right:0;bottom:3vh;text-align:center;font:500 clamp(64px,26vw,140px)/.8 Geist,sans-serif;letter-spacing:-.07em;color:var(--ink);pointer-events:none;display:none}
+#heroName b{color:var(--mint);font-weight:500}
+body.m #heroName{display:block}
 #topo,#radar{width:100%;height:100%;display:block}
 .city{position:absolute;left:50%;top:54%;width:min(76vh,86vw);aspect-ratio:1;border-radius:50%;overflow:hidden;transform:translate(-50%,-50%);box-shadow:0 40px 100px rgba(8,9,11,.28);will-change:transform}
 .city img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -260,7 +269,8 @@ body.m #ring,body.m #cur{display:none}
 <main id="wrap">
 <section id="story">
   <div class="stage" id="stage">
-    <div class="L" id="paper"><canvas id="topo"></canvas></div>
+    <div id="mq" aria-hidden="true"><div class="ln l1" id="mq1"></div><div class="ln l2" id="mq2"></div></div>
+    <div class="L" id="paper"><canvas id="topo"></canvas><div id="heroName" aria-hidden="true"><b>@</b>work</div></div>
     <div class="L" id="radarL" style="opacity:0"><canvas id="radar"></canvas></div>
     <div class="L" id="cityL"><div class="city" id="city"><img src="img/goiania.jpg" alt="Goiânia"><img class="ia" id="cityIa" src="img/goiania-ia.jpg" alt=""></div></div>
     <canvas id="lens"></canvas>
@@ -399,35 +409,55 @@ function drawRadar(c, k, show, size) {
   x.fillText('RAIO DE 100 M', cx, cy - R * (.92 + .08 * k) - 10);
 }
 
-/* lente líquida: sob o cursor, uma mancha orgânica revela a outra Goiânia e deixa rastro */
-const lensC = $('lens'), lensM = document.createElement("canvas"), lt = [];
-let lensOn = true;
-function drawLens(LR, cr) {
+/* lente líquida, no modelo do capacete do landonorris.com: o mouse deixa um rastro de tinta que
+   escorre na direção do movimento; na cidade revela a outra Goiânia e no papel vira uma mancha clara */
+const lensC = $('lens'), lensM = document.createElement('canvas'), lt = [];
+let lensOn = true, lpx = 0, lpy = 0, lsp = 0;
+const LIFE = 1.15;
+function drawLens(LR, cr, dt) {
   const [x, w, h] = fit(lensC);
   if (LR < 2) { if (lensOn) { x.clearRect(0, 0, w, h); lt.length = 0; lensOn = false; } return; }
   lensOn = true;
-  const hx = mouse.lx, hy = mouse.ly, last = lt[lt.length - 1];
-  if (!last || Math.hypot(hx - last.x, hy - last.y) > 3) lt.push({ x: hx, y: hy, t: T });
-  while (lt.length && T - lt[0].t > .55) lt.shift();
-  // máscara: círculos do rastro + gotas em volta da cabeça, colados pelo filtro "goo"
+  const hx = mouse.lx, hy = mouse.ly, vx = (hx - lpx) / Math.max(dt, 1e-3), vy = (hy - lpy) / Math.max(dt, 1e-3);
+  const sp = Math.hypot(vx, vy); lsp += (Math.min(sp / 1400, 1) - lsp) * Math.min(1, dt * 6);
+  if (Math.hypot(hx - lpx, hy - lpy) > 1.5) lt.push({ x: hx, y: hy, vx: vx * .22, vy: vy * .22, t: T, r: LR * (.5 + .5 * Math.min(sp / 1400, 1)) });
+  lpx = hx; lpy = hy;
+  // a tinta continua andando e freia, como num fluido
+  const k = Math.pow(.08, dt);
+  lt.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= k; q.vy *= k; });
+  while (lt.length && T - lt[0].t > LIFE) lt.shift();
   if (lensM.width !== w || lensM.height !== h) { lensM.width = w; lensM.height = h; }
   const m = lensM.getContext('2d'); m.clearRect(0, 0, w, h);
   if (typeof m.filter === 'string') m.filter = 'url(#goo)';
-  m.fillStyle = '#000'; m.beginPath();
+  m.fillStyle = m.strokeStyle = '#000'; m.lineCap = m.lineJoin = 'round';
+  const rad = q => q.r * Math.pow(1 - (T - q.t) / LIFE, .65);
+  // fita contínua entre os pontos do rastro
+  for (let i = 1; i < lt.length; i++) { const a = lt[i - 1], b = lt[i], r = Math.min(rad(a), rad(b)); if (r < 1) continue;
+    m.lineWidth = r * 2; m.beginPath(); m.moveTo(a.x, a.y); m.lineTo(b.x, b.y); m.stroke(); }
+  // cabeça: pequena parada, cresce com a velocidade, com gotas que ondulam
+  m.beginPath();
   const blob = (cx, cy, r) => { if (r > 1) { m.moveTo(cx + r, cy); m.arc(cx, cy, r, 0, Math.PI * 2); } };
-  lt.forEach(pt => blob(pt.x, pt.y, LR * Math.pow(1 - (T - pt.t) / .55, .9) * .8));
-  blob(hx, hy, LR * (1 + .04 * Math.sin(T * 2.3)));
-  for (let i = 0; i < 4; i++) { const a = T * (1.1 + i * .23) + i * 1.9, d = LR * (.55 + .12 * Math.sin(T * 1.7 + i));
-    blob(hx + Math.cos(a) * d, hy + Math.sin(a) * d, LR * (.42 + .08 * Math.sin(T * 2.1 + i * 2))); }
+  const HR = LR * (.42 + .58 * lsp);
+  blob(hx, hy, HR * (1 + .05 * Math.sin(T * 2.3)));
+  for (let i = 0; i < 3; i++) { const a = T * (1.2 + i * .3) + i * 2.1, d = HR * (.5 + .1 * Math.sin(T * 1.7 + i));
+    blob(hx + Math.cos(a) * d, hy + Math.sin(a) * d, HR * (.45 + .08 * Math.sin(T * 2.1 + i * 2))); }
   m.fill(); m.filter = 'none';
-  // desenha a máscara e pinta a imagem só dentro dela, recortada pelo círculo da cidade
+  // pinta: mancha clara no papel e a outra Goiânia dentro do círculo; depois recorta pela máscara
   x.clearRect(0, 0, w, h);
+  x.fillStyle = 'rgba(8,9,11,.055)'; x.fillRect(0, 0, w, h);
   const img = $('cityIa'), iw = img.naturalWidth || 1, ih = img.naturalHeight || 1, s = Math.max(cr.width / iw, cr.height / ih);
   x.save(); x.beginPath(); x.arc(cr.left + cr.width / 2, cr.top + cr.height / 2, cr.width / 2, 0, Math.PI * 2); x.clip();
+  x.clearRect(0, 0, w, h);
   x.drawImage(img, cr.left + (cr.width - iw * s) / 2, cr.top + (cr.height - ih * s) / 2, iw * s, ih * s);
   x.restore();
   x.globalCompositeOperation = 'destination-in'; x.drawImage(lensM, 0, 0, w, h); x.globalCompositeOperation = 'source-over';
 }
+
+/* letreiro @work que passa por trás do cartão quando a rolagem começa */
+const AT = '<svg viewBox="0 0 100 100"><path d="M88 50 A38 38 0 1 0 76.87 76.87" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="50" r="12" fill="#7DF0C8"/></svg>';
+const mqFill = (el, html) => { el.innerHTML = `<span>${html}</span>`.repeat(6); };
+mqFill($('mq1'), 'Rede profissional por proximidade');
+mqFill($('mq2'), AT + 'work');
 
 /* entrada */
 const mouse = { x: innerWidth * .58, y: innerHeight * .48, lx: innerWidth * .58, ly: innerHeight * .48 };
@@ -480,7 +510,16 @@ function update(dt) {
   const paperOp = 1 - io(seg(p, .15, .23));
   $('paper').style.opacity = paperOp;
   if (paperOp > 0) drawTopo($('topo'), mx, my);
-  document.body.classList.toggle('dark', paperOp < .5);
+  const card = io(seg(p, .015, .12));
+  const cy0 = card * (M ? 9 : 8), cx0 = card * (M ? 5 : 12);
+  $('paper').style.clipPath = card > 0 ? `inset(${cy0}% ${cx0}% round ${card * 28}px)` : 'none';
+  document.body.classList.toggle('dark', paperOp < .5 || card > .35);
+  if (M) { const hn = $('heroName'); hn.style.opacity = 1 - card; hn.style.transform = `translateY(${card * 40}px)`; }
+  const mqOp = io(seg(p, .01, .07)) * (1 - io(seg(p, .2, .27)));
+  $('mq').style.opacity = mqOp;
+  if (mqOp > 0) { const off = sy * .55 + T * 30;
+    $('mq1').style.transform = `translate3d(${-(off % ($('mq1').scrollWidth / 2))}px,0,0)`;
+    $('mq2').style.transform = `translate3d(${(off % ($('mq2').scrollWidth / 2)) - $('mq2').scrollWidth / 2}px,0,0)`; }
   const intro = ht < 0 ? 0 : io(ht / 1.2);
   const cs = (.86 + intro * .14) * (1 + io(tr) * .5) * (1 + .025 * Math.sin(T * .35));
   const city = $('city');
@@ -493,7 +532,7 @@ function update(dt) {
   // lente só no começo
   const lensK = (ht < 0 ? 0 : ease((ht - 1) / .6)) * (1 - seg(p, .06, .12));
   const LR = (M ? 90 : 150) * lensK;
-  drawLens(LR, city.getBoundingClientRect());
+  drawLens(LR, city.getBoundingClientRect(), dt);
 
   // 2. radar limpo
   const cityPx = city.getBoundingClientRect().width;
