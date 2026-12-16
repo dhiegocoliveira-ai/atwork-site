@@ -174,6 +174,74 @@ body.m .pl-row{gap:16px}
 body.m .ttrack{gap:10vw;padding:0 20px}
 body.m .tit{width:80vw!important;height:42vh!important}
 body.m .ttitle{width:7ch}
+
+/* v7: animação em tudo que o mouse toca */
+:root{--io:cubic-bezier(.7,0,.2,1);--out:cubic-bezier(.2,.7,.2,1)}
+#ring{position:fixed;left:0;top:0;z-index:89;pointer-events:none;color:var(--ink)}
+body.dark #ring{color:var(--white)}
+#ring b{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;opacity:.35;transform:translate(-50%,-50%);display:grid;place-items:center;overflow:hidden;font:600 11px/1 Geist;letter-spacing:.06em;text-transform:uppercase;color:transparent;
+  transition:width .45s var(--out),height .45s var(--out),opacity .3s,background-color .3s,border-color .3s,color .2s}
+#ring.on b{width:66px;height:66px;opacity:1;border-color:var(--mint);background:rgba(125,240,200,.12)}
+#ring.lbl b{width:92px;height:92px;opacity:1;border-color:var(--mint);background:var(--mint);color:var(--ink)}
+#cur i{transition:transform .3s var(--out)}
+#cur.on i{transform:scale(0)}
+body.m #ring,body.m #cur{display:none}
+.roll{display:inline-block;height:1.25em;line-height:1.25em;overflow:hidden;vertical-align:middle}
+.roll>span{display:block;transition:transform .55s var(--io)}
+.roll>span::after{content:attr(data-t);display:block}
+@media (hover:hover){
+  /* botões: o fundo sobe e o texto rola */
+  .btn{position:relative;overflow:hidden;isolation:isolate;transition:color .45s var(--io)}
+  .btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--white);border-radius:inherit;transform:translateY(101%);transition:transform .55s var(--io)}
+  .btn:hover::before{transform:none}
+  .btn:hover .roll>span{transform:translateY(-100%)}
+  body:not(.dark) header .btn::before{background:var(--ink)}
+  body:not(.dark) header .btn:hover{color:var(--white)}
+  /* menu e logo */
+  .sq{transition:background-color .35s,color .35s}
+  .sq i{transition:width .45s var(--io),margin .45s var(--io)}
+  .sq:hover i:first-child{width:10px;margin-left:8px}.sq:hover i:last-child{width:18px;margin-left:0}
+  .wm svg,#foot .big svg{transition:transform .9s var(--io)}
+  .wm:hover svg,#foot .big:hover svg{transform:rotate(-360deg)}
+  /* links: sublinhado que corre */
+  #foot .row a,#priv .lk{background:linear-gradient(currentColor,currentColor) no-repeat 100% 100%/0 1px;transition:background-size .5s var(--io),color .3s}
+  #foot .row a:hover,#priv .lk:hover{background-size:100% 1px;background-position:0 100%;color:var(--white)}
+  #priv .lk{transition:background-size .5s var(--io),border-color .3s}
+  #priv .lk:hover{border-color:transparent}
+  /* faixas: a palavra vira contorno */
+  .band span:not(.dot){transition:color .35s,-webkit-text-stroke-color .35s;-webkit-text-stroke:1.5px transparent}
+  .band span:not(.dot):hover{color:transparent;-webkit-text-stroke-color:currentColor}
+  .band.b1 span:not(.dot):hover{-webkit-text-stroke-color:var(--white)}
+  .band.b2 .o:hover{-webkit-text-stroke-color:var(--mint)}.band.b2 .s:hover{-webkit-text-stroke-color:var(--seek)}.band.b2 .p:hover{-webkit-text-stroke-color:var(--opp)}
+  /* fotos da trilha: o quadro encolhe e a foto aproxima */
+  .tit{transition:scale .8s var(--io),border-radius .8s var(--io)}
+  .tit img{transition:scale .9s var(--io),filter .6s}
+  .tit .lab{transition:translate .6s var(--io)}
+  .tit:hover{scale:.96;border-radius:22px}
+  .tit:hover img{scale:1.12}
+  .tit:hover .lab{translate:6px -4px}
+  .tq b{transition:color .35s}.tq:hover b{color:var(--mint)}
+  .ttitle b,#mani h3 b,#priv h3 b{transition:letter-spacing .6s var(--io)}
+  /* como funciona: o celular sobe, o número acende */
+  .gi .ph{transition:translate .7s var(--io),box-shadow .7s,border-color .4s}
+  .gi .ph img{transition:scale .9s var(--io)}
+  .gi .num{transition:color .5s,translate .7s var(--io)}
+  .gi h4{transition:color .35s}
+  .gi:hover .ph{translate:0 -14px;border-color:rgba(125,240,200,.5);box-shadow:0 50px 100px rgba(0,0,0,.6)}
+  .gi:hover .ph img{scale:1.04}
+  .gi:hover .num{color:#173a2f;translate:0 -10px}
+  .gi:hover h4{color:var(--mint)}
+  /* ofereço / procuro: o cartão levanta */
+  .half .pc{transition:opacity .6s,transform .8s var(--out),border-color .35s,translate .5s var(--io)}
+  .half.on .pc:hover{translate:0 -6px;border-color:#3a3f47}
+  .half h3{transition:transform .8s var(--io),letter-spacing .6s var(--io)}
+  .half.on:hover h3{letter-spacing:-.045em}
+  #opp b{transition:letter-spacing .5s var(--io)}#opp:hover b{letter-spacing:.14em}
+}
+/* privacidade: a linha ativa anda para a direita */
+.pl-row .t,.pl-row .n{transition:translate .55s var(--io),color .3s}
+.pl-row.on .t{translate:1.4vw 0}
+.pl-row.on .n{translate:.6vw 0}
 @media (prefers-reduced-motion:reduce){.city,.phone,.L{transition:none!important}}
 </style>
 </head>
@@ -187,7 +255,7 @@ body.m .ttitle{width:7ch}
 
 <header>
   <div><a class="wm" href="#"><svg viewBox="0 0 100 100"><path d="M88 50 A38 38 0 1 0 76.87 76.87" fill="none" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="50" r="12" fill="#7DF0C8"/></svg>work</a><div class="sub lab">Rede profissional por proximidade</div></div>
-  <div class="hr"><a class="btn" href="#">↓ Baixar o app</a><a class="sq" href="#" aria-label="Menu"><span><i></i><i></i></span></a></div>
+  <div class="hr"><a class="btn" href="https://apps.apple.com/br/app/id6829522088">↓ Baixar o app</a><a class="sq" href="#" aria-label="Menu"><span><i></i><i></i></span></a></div>
 </header>
 <div class="prog" id="prog"><i></i><i></i><i></i><i></i></div>
 
@@ -200,7 +268,7 @@ body.m .ttitle{width:7ch}
     <div class="L" id="lens"><div class="city"><img src="img/goiania-ia.jpg" alt=""></div></div>
     <div id="lensr"></div>
     <div class="L" id="phoneL"><div class="phone" id="phone"><div class="scr"><img src="img/app.jpg" alt="Feed do app @work"><img id="app2" src="img/app2.jpg" alt="Tela Conectar do app @work" style="opacity:0"></div></div></div>
-    <div class="L final" id="final" style="opacity:0"><h2><span><i>Seu próximo negócio</i></span><span><i>pode estar <b class="k" style="font-weight:500">ao seu lado.</b></i></span></h2><div class="cta"><a class="btn" href="#">↓ Baixar o app</a><span class="lab" style="color:var(--muted)">Grátis · iPhone</span></div></div>
+    <div class="L final" id="final" style="opacity:0"><h2><span><i>Seu próximo negócio</i></span><span><i>pode estar <b class="k" style="font-weight:500">ao seu lado.</b></i></span></h2><div class="cta"><a class="btn" href="https://apps.apple.com/br/app/id6829522088">↓ Baixar o app</a><span class="lab" style="color:var(--muted)">Grátis · iPhone</span></div></div>
     <div class="prov lab" id="prov">Goiânia, GO</div>
     <div class="cap" id="cap"><div class="lab no" id="capN"></div><p id="capT"></p></div>
   </div>
@@ -238,7 +306,7 @@ body.m .ttitle{width:7ch}
     <div class="pc"><span class="t">Procuro</span><p>Procuro fornecedor de eventos para o lançamento de um residencial em dezembro. Alguém por aqui?</p><div class="ex lab">Post de exemplo</div></div></div>
   <div id="opp" class="lab"><b>Oportunidade</b><span>Vagas, parcerias e indicações para quem está ao seu lado.</span></div>
 </section>
-<section id="how" aria-label="Como funciona">
+<section id="how" aria-label="Como funciona" data-cur="Arraste">
   <div class="hd"><h3>Como funciona</h3><span class="lab" style="color:var(--muted)">Arraste →</span></div>
   <div class="gtrack" id="gtrack">
     <div class="gi"><div class="num">01</div><div class="ph"><img src="img/tela-visivel.jpg" alt="Tela Presença confirmada" loading="lazy"></div><h4>Fique visível</h4><p>Só quem também está por perto vê você.</p></div>
@@ -267,6 +335,7 @@ body.m .ttitle{width:7ch}
 <div id="spacer"></div>
 
 <div id="cur"><i></i></div>
+<div id="ring"><b></b></div>
 
 <script>
 const Q = new URLSearchParams(location.search);
@@ -429,8 +498,28 @@ function update(dt) {
   $('cap').style.color = paperOp > .5 ? 'var(--ink)' : 'var(--white)';
   dots.forEach((d, i) => d.classList.toggle('on', i === ci));
 
-  if (!M) cur.style.transform = `translate(${IDLE ? (mouse.rx ?? -99) : mouse.x}px,${IDLE ? (mouse.ry ?? -99) : mouse.y}px)`;
+  if (!M) {
+    const cx = IDLE ? (mouse.rx ?? -99) : mouse.x, cy = IDLE ? (mouse.ry ?? -99) : mouse.y;
+    cur.style.transform = `translate(${cx}px,${cy}px)`;
+    // anel segue o cursor com atraso; sobre algo clicável, gruda no centro do elemento
+    let tx = cx, ty = cy;
+    if (hovEl && hovEl.matches('.btn,.sq')) { const r = hovEl.getBoundingClientRect(); tx = cx + (r.left + r.width / 2 - cx) * .5; ty = cy + (r.top + r.height / 2 - cy) * .5; }
+    ring.x += (tx - ring.x) * Math.min(1, dt * 12); ring.y += (ty - ring.y) * Math.min(1, dt * 12);
+    ringEl.style.transform = `translate(${ring.x}px,${ring.y}px)`;
+  }
 }
+
+/* v7: cursor reage ao que está embaixo dele */
+const ringEl = $('ring'), ringB = ringEl.firstChild, ring = { x: -99, y: -99 }; let hovEl = null;
+const HOV = 'a,.half,.tit,.gi,.tq,.band span:not(.dot),#opp,[data-cur]';
+if (!M) addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return;
+  const el = e.target.closest(HOV); hovEl = el;
+  const lbl = el ? el.closest('[data-cur]')?.dataset.cur || '' : '';
+  ringB.textContent = lbl;
+  ringEl.classList.toggle('lbl', !!lbl); ringEl.classList.toggle('on', !!el && !lbl); cur.classList.toggle('on', !!el);
+});
+document.querySelectorAll('.btn').forEach(b => { const t = b.textContent.trim(); b.setAttribute('aria-label', t); b.innerHTML = `<span class="roll" aria-hidden="true"><span data-t="${t}">${t}</span></span>`; });
 
 /* v6: rolagem suave, faixas, manifesto, rodapé, botões magnéticos */
 const SMOOTH = !M && !RM;
