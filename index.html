@@ -4,690 +4,246 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>@work · Seu próximo negócio pode estar ao seu lado</title>
+<meta name="description" content="Rede profissional por proximidade. Fique visível, veja quem está a até 100 metros e conecte com um motivo. Grátis para iPhone.">
+<meta name="theme-color" content="#08090B">
+<meta property="og:title" content="@work · Seu próximo negócio pode estar ao seu lado">
+<meta property="og:description" content="Rede profissional por proximidade. Veja quem está a até 100 metros de você.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2308090B'/%3E%3Cpath d='M82 50A32 32 0 1 0 72.6 72.6' fill='none' stroke='%23F3F4F6' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='10' fill='%237DF0C8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/goiania.jpg">
-<style>
-/* Protótipo v5: uma rolagem só. Goiânia → radar limpo → app → frase final.
-   Leve de propósito: sem 3D, sem bibliotecas; só CSS (transform/opacity) e um canvas 2D. */
-:root{--bg:#08090B;--line:#262A31;--fg:#E6E8EB;--white:#F3F4F6;--muted:#8A909B;--mint:#7DF0C8;--seek:#FFB35C;--opp:#9A8CFF;--paper:#F3F4F6;--ink:#08090B}
-*{box-sizing:border-box;margin:0}
-html,body{background:var(--bg);color:var(--fg);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
-body.lock{overflow:hidden}
-a{color:inherit;text-decoration:none}
-.lab{font:500 11px/1.4 Geist,sans-serif;letter-spacing:.05em;text-transform:uppercase}
-
-#pre{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--white)}
-#pre svg{position:absolute;left:50%;top:50%;width:60px;height:60px;transform:translate(-50%,-50%)}
-#pre .pl{position:absolute;left:28px;bottom:28px;color:var(--muted)}
-#pre .n{position:absolute;right:26px;bottom:16px;font:300 64px/1 Geist;letter-spacing:-.05em}
-#pre .bar{position:absolute;left:0;bottom:0;height:2px;background:var(--mint);width:0}
-
-#story{position:relative;height:100vh;height:100svh}
-.stage{position:sticky;top:0;height:100vh;overflow:hidden}
-.L{position:absolute;inset:0;will-change:opacity,transform}
-#paper{background:var(--paper);will-change:clip-path}
-#mq{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none;will-change:opacity}
-#mq .ln{white-space:nowrap;font:500 clamp(70px,12vw,210px)/.95 Geist,sans-serif;letter-spacing:-.06em;will-change:transform}
-#mq .ln span{display:inline-block;padding-right:.3em}
-#mq .l1{color:var(--mint);font-weight:300}
-#mq .l2{color:var(--white)}
-#mq svg{height:.74em;width:.74em;margin-right:.04em;vertical-align:-.04em}
-#heroName{position:absolute;left:0;right:0;bottom:3vh;text-align:center;font:500 clamp(64px,26vw,140px)/.8 Geist,sans-serif;letter-spacing:-.07em;color:var(--ink);pointer-events:none;display:none}
-#heroName b{color:var(--mint);font-weight:500}
-body.m #heroName{display:block}
-#topo,#radar{width:100%;height:100%;display:block}
-.city{position:absolute;left:50%;top:54%;width:min(76vh,86vw);aspect-ratio:1;border-radius:50%;overflow:hidden;transform:translate(-50%,-50%);box-shadow:0 40px 100px rgba(8,9,11,.28);will-change:transform}
-.city img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.city .ia{opacity:0}
-#lens{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
-.phone{position:absolute;left:50%;top:50%;height:min(78vh,170vw);aspect-ratio:9/19.5;border-radius:6.2vh;background:#0B0C0E;padding:1.2vh;box-shadow:0 50px 120px rgba(0,0,0,.6),inset 0 0 0 1px #2a2d33;transform:translate(-50%,60vh)}
-.phone .scr{position:relative;width:100%;height:100%;border-radius:5.2vh;overflow:hidden;background:#08090B}
-.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 60%}
-.phone::after{content:"";position:absolute;left:50%;top:2.4vh;width:8vh;height:2.3vh;border-radius:2vh;background:#000;transform:translateX(-50%)}
-.final{display:flex;flex-direction:column;justify-content:center;padding:0 6vw}
-.final h2{font:500 clamp(46px,8.4vw,150px)/.98 Geist;letter-spacing:-.055em;color:var(--white)}
-.final h2 span{display:block;overflow:hidden}
-.final h2 i{display:block;font-style:normal}
-.final h2 .k{color:var(--mint)}
-.final .cta{margin-top:38px;display:flex;gap:12px;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:10px;background:var(--mint);color:var(--ink);font:600 14px Geist}
-.cap{position:absolute;left:28px;bottom:26px;max-width:340px}
-.cap .no{color:var(--mint)}
-.cap p{font:500 22px/1.2 Geist;letter-spacing:-.03em;margin-top:6px}
-.cap .lab{color:var(--muted)}
-
-/* topo fixo; troca de cor quando o fundo escurece */
-header{position:fixed;left:0;right:0;top:0;z-index:40;display:flex;justify-content:space-between;align-items:flex-start;padding:20px 24px 0 28px;color:var(--ink);transition:color .35s}
-body.dark header{color:var(--white)}
-.wm{display:flex;align-items:center;gap:8px;font:600 28px/1 Geist;letter-spacing:-.04em}
-.wm svg{width:34px;height:34px;padding:6px;border-radius:50%;background:#08090B;box-shadow:inset 0 0 0 1px #262A31}
-.wm path{stroke:#F3F4F6}
-.wm circle{fill:#7DF0C8}
-.sub{margin-top:8px;opacity:.6}
-.hr{display:flex;gap:10px}
-.sq{width:46px;height:46px;border-radius:10px;border:1.5px solid currentColor;display:grid;place-items:center}
-.sq i{display:block;height:1.5px;background:currentColor;margin:4px 0}
-.sq i:first-child{width:18px}.sq i:last-child{width:10px;margin-left:8px}
-.post{position:absolute;left:24px;bottom:22px;width:118px;border:1px solid rgba(8,9,11,.25);border-radius:8px;padding:9px 10px;color:var(--ink);background:rgba(243,244,246,.7)}
-.post .v{font:600 15px/1.15 Geist;letter-spacing:-.02em;margin:20px 0 4px}
-.prov{position:absolute;right:28px;bottom:26px;color:#5B6066;text-align:right}
-.prog{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:8px}
-.prog i{width:6px;height:6px;border-radius:50%;background:rgba(138,144,155,.45);transition:background .3s,transform .3s}
-.prog i.on{background:var(--mint);transform:scale(1.4)}
-#cur{position:fixed;left:0;top:0;z-index:90;pointer-events:none}
-#cur i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
-body.dark #cur i{background:var(--white)}
-body:not(.m) *{cursor:none!important}
-
-body.m header{padding:14px 14px 0}
-body.m .sub,body.m .post{display:none}
-body.m .wm{font-size:24px}
-body.m .city{top:50%}
-body.m .cap{left:18px;right:18px;bottom:22px}
-body.m .cap p{font-size:19px}
-body.m .phone{height:64vh;top:45%}
-body.m .prov{right:16px;bottom:auto;top:80px}
-body.m .prog{right:8px}
-body.m .final{padding:0 18px}
-
-/* v6: efeitos da referência refeitos */
-body.sm #wrap{position:fixed;top:0;left:0;width:100%;will-change:transform}
-body.sm .stage{position:absolute;left:0;right:0;top:0}
-#bands{position:relative;padding:18vh 0 10vh;overflow:hidden;background:var(--bg)}
-.band{white-space:nowrap;font:500 clamp(64px,11vw,190px)/1.02 Geist,sans-serif;letter-spacing:-.055em;color:var(--white);will-change:transform}
-.band .tr{display:inline-block}
-.band span{display:inline-block;padding-right:.35em}
-.band .dot{color:var(--mint);padding-right:.35em}
-.band.b2 .o{color:var(--mint)}.band.b2 .s{color:var(--seek)}.band.b2 .p{color:var(--opp)}
-.band.b2{color:transparent;-webkit-text-stroke:0}
-#mani{position:relative;padding:16vh 6vw 26vh;background:var(--bg)}
-#mani .lab{color:var(--muted);margin-bottom:28px}
-#mani h3{font:400 clamp(40px,6.4vw,112px)/1.02 Geist,sans-serif;letter-spacing:-.05em;color:var(--white);max-width:13ch}
-#mani h3 span{display:block;overflow:hidden;padding-bottom:.06em}
-#mani h3 i{display:inline-block;font-style:normal;transform:translateY(105%)}
-#mani h3 b{font-weight:400;color:var(--mint)}
-#mani .sub{margin-top:36px;max-width:34ch;color:var(--muted);font-size:clamp(17px,1.5vw,21px);line-height:1.45;opacity:0}
-#foot{position:relative;padding:10vh 6vw 4vh;border-top:1px solid var(--line);background:var(--bg)}
-#foot .big{font:500 clamp(90px,22vw,380px)/.8 Geist,sans-serif;letter-spacing:-.07em;color:var(--white);overflow:hidden}
-#foot .big i{display:inline-block;font-style:normal;transform:translateY(100%)}
-#foot .big b{color:var(--mint);font-weight:500}
-#foot .row{display:flex;justify-content:space-between;gap:20px;margin-top:4vh;color:var(--muted)}
-body.m #mani{padding:12vh 20px 18vh}
-body.m #foot{padding:8vh 20px 4vh}
-body.m #foot .row{flex-direction:column}
-
-/* trilha lateral */
-#trail{position:relative;background:var(--bg)}
-.tstage{position:sticky;top:0;height:100vh;overflow:hidden}
-body.sm .tstage{position:absolute;left:0;right:0;top:0}
-.ttrack{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:6vw;padding:0 8vw;will-change:transform}
-.ttitle{flex:0 0 auto;font:400 clamp(44px,6vw,104px)/1 Geist,sans-serif;letter-spacing:-.05em;color:var(--white);width:9ch}
-.ttitle b{font-weight:400;color:var(--mint)}
-.tit{flex:0 0 auto;position:relative;overflow:hidden;border-radius:4px}
-.tit img{position:absolute;inset:-6% -12%;width:124%;height:112%;object-fit:cover;will-change:transform}
-.tit .lab{position:absolute;left:12px;bottom:10px;color:var(--white);text-shadow:0 1px 8px rgba(0,0,0,.6)}
-.tq{flex:0 0 auto;font:400 clamp(26px,2.6vw,42px)/1.1 Geist,sans-serif;letter-spacing:-.03em;color:var(--muted);width:12ch}
-.tq b{color:var(--white);font-weight:400}
-.tcred{position:absolute;left:8vw;bottom:24px;color:#5B6066}
-/* ofereço / procuro */
-#split{position:relative;display:flex;height:100vh;min-height:620px;border-top:1px solid var(--line);background:var(--bg)}
-.half{position:relative;flex:1;min-width:0;overflow:hidden;padding:12vh 4vw 6vh;transition:flex .8s cubic-bezier(.7,0,.2,1);border-right:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
-.half h3{font:400 clamp(56px,9vw,170px)/.9 Geist,sans-serif;letter-spacing:-.06em;white-space:nowrap;transform-origin:0 0;transition:transform .8s cubic-bezier(.7,0,.2,1)}
-body:not(.m) .half:not(.on) h3{transform:scale(.5)}
-.half.of h3{color:var(--mint)}.half.pr h3{color:var(--seek)}
-.half .k{color:var(--muted);max-width:30ch;margin-top:18px;font-size:clamp(15px,1.2vw,18px)}
-.pc{background:#101216;border:1px solid var(--line);border-radius:18px;padding:18px 20px;max-width:420px;opacity:.0;transform:translateY(20px);transition:opacity .6s,transform .8s cubic-bezier(.2,.7,.2,1)}
-.half.on .pc{opacity:1;transform:none}
-.pc .t{display:inline-block;font:600 10px/1 Geist;letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-radius:6px;margin-bottom:12px}
-.of .pc .t{background:rgba(125,240,200,.12);color:var(--mint)}.pr .pc .t{background:rgba(255,179,92,.12);color:var(--seek)}
-.pc p{color:var(--white);font-size:17px;line-height:1.4}
-.pc .ex{margin-top:12px;color:#5B6066}
-#opp{position:absolute;left:0;right:0;bottom:0;height:46px;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 4vw;color:var(--muted);background:var(--bg)}
-#opp b{color:var(--opp);font-weight:500}
-/* como funciona: galeria por arraste */
-#how{position:relative;padding:16vh 0 12vh;overflow:hidden;background:var(--bg);touch-action:pan-y;cursor:grab}
-#how .hd{padding:0 6vw;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6vh}
-#how h3{font:400 clamp(40px,5.6vw,96px)/1 Geist,sans-serif;letter-spacing:-.05em;color:var(--white)}
-.gtrack{display:flex;gap:4vw;padding:0 6vw;will-change:transform;user-select:none}
-.gi{flex:0 0 auto;position:relative;width:min(30vw,380px)}
-.gi .num{position:absolute;left:-.08em;top:-.42em;font:300 clamp(120px,14vw,240px)/1 Geist;letter-spacing:-.07em;color:#16181C;z-index:0}
-.gi .ph{position:relative;z-index:1;aspect-ratio:9/16;border-radius:28px;overflow:hidden;border:1px solid #2a2d33;background:#08090B;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.gi .ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.gi h4{position:relative;z-index:1;margin-top:20px;font:500 20px/1.2 Geist;color:var(--white);letter-spacing:-.02em}
-.gi p{position:relative;z-index:1;color:var(--muted);margin-top:6px;max-width:32ch}
-/* privacidade: lista com imagem no cursor */
-#priv{position:relative;padding:16vh 6vw 18vh;background:var(--bg)}
-#priv h3{font:400 clamp(40px,5.6vw,96px)/1 Geist,sans-serif;letter-spacing:-.05em;color:var(--white);margin-bottom:6vh}
-#priv h3 b{font-weight:400;color:var(--mint)}
-.pl-row{display:flex;gap:4vw;align-items:baseline;padding:22px 0;border-top:1px solid var(--line);color:var(--muted);transition:color .3s}
-.pl-row:last-child{border-bottom:1px solid var(--line)}
-.pl-row .n{font:500 12px Geist;letter-spacing:.06em;width:3ch}
-.pl-row .t{font:400 clamp(22px,2.6vw,40px)/1.15 Geist;letter-spacing:-.03em}
-.pl-row.on{color:var(--white)}.pl-row.on .n{color:var(--mint)}
-#pfloat{position:fixed;left:0;top:0;width:200px;aspect-ratio:9/16;border-radius:18px;overflow:hidden;pointer-events:none;z-index:30;opacity:0;border:1px solid #2a2d33;box-shadow:0 30px 80px rgba(0,0,0,.6)}
-#pfloat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
-#pfloat img.on{opacity:1}
-#priv .lk{display:inline-block;margin-top:5vh;color:var(--white);border-bottom:1px solid var(--mint)}
-body.m #split{flex-direction:column;height:auto}
-body.m .half{padding:9vh 20px 7vh;border-right:0;border-bottom:1px solid var(--line);min-height:60vh}
-body.m .half .pc{opacity:1;transform:none;margin-top:28px}
-body.m #opp{position:relative;height:auto;padding:16px 20px}
-body.m .gi{width:72vw}
-body.m #how .hd{padding:0 20px}body.m .gtrack{padding:0 20px;gap:6vw}
-body.m #priv{padding:12vh 20px 14vh}
-body.m .pl-row{gap:16px}
-body.m .ttrack{gap:10vw;padding:0 20px}
-body.m .tit{width:80vw!important;height:42vh!important}
-body.m .ttitle{width:7ch}
-
-/* v7: animação em tudo que o mouse toca */
-:root{--io:cubic-bezier(.7,0,.2,1);--out:cubic-bezier(.2,.7,.2,1)}
-#ring{position:fixed;left:0;top:0;z-index:89;pointer-events:none;color:var(--ink)}
-body.dark #ring{color:var(--white)}
-#ring b{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;border:1px solid currentColor;opacity:.35;transform:translate(-50%,-50%);display:grid;place-items:center;overflow:hidden;font:600 11px/1 Geist;letter-spacing:.06em;text-transform:uppercase;color:transparent;
-  transition:width .45s var(--out),height .45s var(--out),opacity .3s,background-color .3s,border-color .3s,color .2s}
-#ring.on b{width:66px;height:66px;opacity:1;border-color:var(--mint);background:rgba(125,240,200,.12)}
-#ring.lbl b{width:92px;height:92px;opacity:1;border-color:var(--mint);background:var(--mint);color:var(--ink)}
-#cur i{transition:transform .3s var(--out)}
-#cur.on i{transform:scale(0)}
-body.m #ring,body.m #cur{display:none}
-.roll{display:inline-block;white-space:nowrap;height:1.25em;line-height:1.25em;overflow:hidden;vertical-align:middle}
-.roll>span{display:block;transition:transform .55s var(--io)}
-.roll>span::after{content:attr(data-t);display:block}
-@media (hover:hover){
-  /* botões: o fundo sobe e o texto rola */
-  .btn{position:relative;overflow:hidden;isolation:isolate;transition:color .45s var(--io)}
-  .btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--white);border-radius:inherit;transform:translateY(101%);transition:transform .55s var(--io)}
-  .btn:hover::before{transform:none}
-  .btn:hover .roll>span{transform:translateY(-100%)}
-  body:not(.dark) header .btn::before{background:var(--ink)}
-  body:not(.dark) header .btn:hover{color:var(--white)}
-  /* menu e logo */
-  .sq{transition:background-color .35s,color .35s}
-  .sq i{transition:width .45s var(--io),margin .45s var(--io)}
-  .sq:hover i:first-child{width:10px;margin-left:8px}.sq:hover i:last-child{width:18px;margin-left:0}
-  .wm svg,#foot .big svg{transition:transform .9s var(--io)}
-  .wm:hover svg,#foot .big:hover svg{transform:rotate(-360deg)}
-  /* links: sublinhado que corre */
-  #foot .row a,#priv .lk{background:linear-gradient(currentColor,currentColor) no-repeat 100% 100%/0 1px;transition:background-size .5s var(--io),color .3s}
-  #foot .row a:hover,#priv .lk:hover{background-size:100% 1px;background-position:0 100%;color:var(--white)}
-  #priv .lk{transition:background-size .5s var(--io),border-color .3s}
-  #priv .lk:hover{border-color:transparent}
-  /* faixas: a palavra vira contorno */
-  .band span:not(.dot){transition:color .35s,-webkit-text-stroke-color .35s;-webkit-text-stroke:1.5px transparent}
-  .band span:not(.dot):hover{color:transparent;-webkit-text-stroke-color:currentColor}
-  .band.b1 span:not(.dot):hover{-webkit-text-stroke-color:var(--white)}
-  .band.b2 .o:hover{-webkit-text-stroke-color:var(--mint)}.band.b2 .s:hover{-webkit-text-stroke-color:var(--seek)}.band.b2 .p:hover{-webkit-text-stroke-color:var(--opp)}
-  /* fotos da trilha: o quadro encolhe e a foto aproxima */
-  .tit{transition:scale .8s var(--io),border-radius .8s var(--io)}
-  .tit img{transition:scale .9s var(--io),filter .6s}
-  .tit .lab{transition:translate .6s var(--io)}
-  .tit:hover{scale:.96;border-radius:22px}
-  .tit:hover img{scale:1.12}
-  .tit:hover .lab{translate:6px -4px}
-  .tq b{transition:color .35s}.tq:hover b{color:var(--mint)}
-  .ttitle b,#mani h3 b,#priv h3 b{transition:letter-spacing .6s var(--io)}
-  /* como funciona: o celular sobe, o número acende */
-  .gi .ph{transition:translate .7s var(--io),box-shadow .7s,border-color .4s}
-  .gi .ph img{transition:scale .9s var(--io)}
-  .gi .num{transition:color .5s,translate .7s var(--io)}
-  .gi h4{transition:color .35s}
-  .gi:hover .ph{translate:0 -14px;border-color:rgba(125,240,200,.5);box-shadow:0 50px 100px rgba(0,0,0,.6)}
-  .gi:hover .ph img{scale:1.04}
-  .gi:hover .num{color:#173a2f;translate:0 -10px}
-  .gi:hover h4{color:var(--mint)}
-  /* ofereço / procuro: o cartão levanta */
-  .half .pc{transition:opacity .6s,transform .8s var(--out),border-color .35s,translate .5s var(--io)}
-  .half.on .pc:hover{translate:0 -6px;border-color:#3a3f47}
-  .half h3{transition:transform .8s var(--io),letter-spacing .6s var(--io)}
-  .half.on:hover h3{letter-spacing:-.045em}
-  #opp b{transition:letter-spacing .5s var(--io)}#opp:hover b{letter-spacing:.14em}
-}
-/* privacidade: a linha ativa anda para a direita */
-.pl-row .t,.pl-row .n{transition:translate .55s var(--io),color .3s}
-.pl-row.on .t{translate:1.4vw 0}
-.pl-row.on .n{translate:.6vw 0}
-@media (prefers-reduced-motion:reduce){.city,.phone,.L{transition:none!important}}
-</style>
+<link rel="stylesheet" href="assets/site.css">
 </head>
-<body class="lock">
+<body class="loading">
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="goo"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 26 -11"/></filter>
+  <symbol id="at" viewBox="0 0 100 100"><path d="M88 50 A38 38 0 1 0 76.87 76.87" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="50" r="12" fill="#7DF0C8"/></symbol>
+</svg>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- 0. Pré-carregamento -->
 <div id="pre" aria-hidden="true">
-  <svg viewBox="0 0 100 100"><path d="M88 50 A38 38 0 1 0 76.87 76.87" fill="none" stroke="#F3F4F6" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="50" r="11" fill="#7DF0C8"/></svg>
-  <div class="pl lab">Rede profissional por proximidade</div>
-  <div class="n" id="n">0</div><div class="bar" id="bar"></div>
+  <div class="pre-mark">
+    <i class="pulse"></i><i class="pulse"></i><i class="pulse"></i>
+    <svg><use href="#at"/></svg>
+  </div>
+  <span class="lab pre-tl">Rede profissional<br>por proximidade</span>
+  <span class="lab pre-tr">Goiânia, GO</span>
+  <span class="lab pre-bl">Raio de 100 m</span>
+  <span class="pre-n"><b id="preN">0</b><small>%</small></span>
+  <i class="pre-bar" id="preBar"></i>
 </div>
 
-<header>
-  <div><a class="wm" href="#"><svg viewBox="0 0 100 100"><path d="M88 50 A38 38 0 1 0 76.87 76.87" fill="none" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="50" r="12" fill="#7DF0C8"/></svg>work</a><div class="sub lab">Rede profissional por proximidade</div></div>
-  <div class="hr"><a class="btn" href="https://apps.apple.com/br/app/id6829522088">↓ Baixar o app</a><a class="sq" href="#" aria-label="Menu"><span><i></i><i></i></span></a></div>
+<!-- Cabeçalho -->
+<header class="hd" id="hd">
+  <a class="logo mag" href="#inicio" data-go="#inicio" aria-label="@work, início"><svg><use href="#at"/></svg><span>work</span></a>
+  <span class="lab hd-mid">Rede profissional por proximidade</span>
+  <div class="hd-r">
+    <a class="btn mag" href="https://apps.apple.com/br/app/id6829522088" aria-label="Baixar o app"><span class="roll" aria-hidden="true"><span data-t="Baixar o app ↗">Baixar o app ↗</span></span></a>
+    <button class="menu-btn mag" id="menuBtn" aria-label="Abrir menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
 </header>
-<div class="prog" id="prog"><i></i><i></i><i></i><i></i></div>
 
-<main id="wrap">
-<section id="story">
-  <div class="stage" id="stage">
-    <div id="mq" aria-hidden="true"><div class="ln l1" id="mq1"></div><div class="ln l2" id="mq2"></div></div>
-    <div class="L" id="paper"><canvas id="topo"></canvas><div id="heroName" aria-hidden="true"><b>@</b>work</div></div>
-    <div class="L" id="radarL" style="opacity:0"><canvas id="radar"></canvas></div>
-    <div class="L" id="cityL"><div class="city" id="city"><img src="img/goiania.jpg" alt="Goiânia"><img class="ia" id="cityIa" src="img/goiania-ia.jpg" alt=""></div></div>
-    <canvas id="lens"></canvas>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="goo"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 26 -11"/></filter></svg>
-    <div class="L" id="phoneL"><div class="phone" id="phone"><div class="scr"><img src="img/app.jpg" alt="Feed do app @work"><img id="app2" src="img/app2.jpg" alt="Tela Conectar do app @work" style="opacity:0"></div></div></div>
-    <div class="L final" id="final" style="opacity:0"><h2><span><i>Seu próximo negócio</i></span><span><i>pode estar <b class="k" style="font-weight:500">ao seu lado.</b></i></span></h2><div class="cta"><a class="btn" href="https://apps.apple.com/br/app/id6829522088">↓ Baixar o app</a><span class="lab" style="color:var(--muted)">Grátis · iPhone</span></div></div>
-    <div class="prov lab" id="prov">Goiânia, GO</div>
-    <div class="cap" id="cap"><div class="lab no" id="capN"></div><p id="capT"></p></div>
+<!-- Menu em tela cheia -->
+<nav id="menu" aria-label="Menu" aria-hidden="true">
+  <div class="menu-ph">
+    <figure><img src="img/goiania.jpg" alt="" loading="lazy"><img src="img/tela-visivel.jpg" alt="" loading="lazy"><img src="img/tela-pessoas.jpg" alt="" loading="lazy"><img src="img/tela-pedido.jpg" alt="" loading="lazy"><img src="img/gyn-3.jpg" alt="" loading="lazy"><img src="img/app2.jpg" alt="" loading="lazy"></figure>
+    <figure><img src="img/gyn-2.jpg" alt="" loading="lazy"><img src="img/tela-pessoas.jpg" alt="" loading="lazy"><img src="img/app.jpg" alt="" loading="lazy"><img src="img/gyn-4.jpg" alt="" loading="lazy"><img src="img/tela-visivel.jpg" alt="" loading="lazy"><img src="img/tela-chat.jpg" alt="" loading="lazy"></figure>
   </div>
-</section>
-<section id="bands" aria-label="Quem está no @work">
-  <div class="band b1" id="b1"></div>
-  <div class="band b2" id="b2"></div>
-</section>
-<section id="mani">
-  <div class="lab">Por que o @work existe</div>
-  <h3 id="maniH"><span><i>Você já esteve</i></span><span><i>a poucos passos</i></span><span><i>da <b>pessoa certa.</b></i></span></h3>
-  <p class="sub" id="maniS">O cliente que você procura, o sócio que faltava, a indicação que abre a próxima porta.</p>
-</section>
+  <ul class="menu-list">
+    <li><a href="#inicio" data-go="#inicio" data-i="0"><span>Início</span></a></li>
+    <li><a href="#manifesto" data-go="#manifesto" data-i="1"><span>O @work</span></a></li>
+    <li><a href="#como" data-go="#como" data-i="2"><span>Como funciona</span></a></li>
+    <li><a href="#split" data-go="#split" data-i="3"><span>Ofereço e procuro</span></a></li>
+    <li><a href="#privacidade" data-go="#privacidade" data-i="4"><span>Privacidade</span></a></li>
+    <li><a href="#baixar" data-go="#baixar" data-i="5"><span>Baixar o app</span></a></li>
+  </ul>
+  <div class="menu-ft lab"><span>Fale com a gente</span><a href="mailto:contato@useatwork.app">contato@useatwork.app</a><a href="https://apps.apple.com/br/app/id6829522088">App Store ↗</a></div>
+</nav>
 
-<section id="trail" aria-label="Onde acontece">
-  <div class="tstage" id="tstage">
-    <div class="ttrack" id="ttrack">
-      <div class="ttitle">Onde a cidade <b>se encontra.</b></div>
-      <div class="tit" data-sp="1.15" style="width:42vw;height:38vh"><img src="img/gyn-1.jpg" alt="Goiânia" loading="lazy"><span class="lab">Goiânia · 01</span></div>
-      <div class="tq">No mesmo prédio, <b>nunca tinham se falado.</b></div>
-      <div class="tit" data-sp="0.9" style="width:30vw;height:58vh"><img src="img/gyn-2.jpg" alt="Goiânia" loading="lazy"><span class="lab">Goiânia · 02</span></div>
-      <div class="tit" data-sp="1.25" style="width:24vw;height:40vh"><img src="img/gyn-4.jpg" alt="Goiânia" loading="lazy"><span class="lab">Goiânia · 03</span></div>
-      <div class="tq">A 30 metros, <b>o sócio que faltava.</b></div>
-      <div class="tit" data-sp="0.85" style="width:34vw;height:62vh"><img src="img/gyn-3.jpg" alt="Goiânia" loading="lazy"><span class="lab">Goiânia · 04</span></div>
-      <div class="tit" data-sp="1.1" style="width:48vw;height:30vh"><img src="img/gyn-5.jpg" alt="Goiânia" loading="lazy"><span class="lab">Goiânia · 05</span></div>
-      <div class="tq">É daqui <b>que a gente sai.</b></div>
+<div id="cur" aria-hidden="true"><i></i></div>
+<div id="ring" aria-hidden="true"><b></b></div>
+
+<main>
+
+<!-- 1-2. Início: Goiânia, tinta líquida e @work; ao rolar vira cartão com o letreiro por trás -->
+<section id="inicio" class="hero" data-theme="light">
+  <div class="mq" aria-hidden="true">
+    <div class="mq-ln mq-1"><span>Seu próximo negócio pode estar ao seu lado</span><span>Seu próximo negócio pode estar ao seu lado</span><span>Seu próximo negócio pode estar ao seu lado</span></div>
+    <div class="mq-ln mq-2"><span>Rede profissional por proximidade</span><span>Rede profissional por proximidade</span><span>Rede profissional por proximidade</span></div>
+  </div>
+  <div class="hero-card" id="heroCard">
+    <canvas id="topo" aria-hidden="true"></canvas>
+    <h1 class="hero-word" id="heroWord" aria-label="@work"><span class="hw"><i>@</i><i>w</i><i>o</i><i>r</i><i>k</i></span></h1>
+    <div class="hero-city" id="heroCity"><img src="img/goiania.jpg" alt="Monumento em Goiânia"><img class="ia" id="cityIa" src="img/goiania-ia.jpg" alt=""></div>
+    <canvas id="lens" aria-hidden="true"></canvas>
+    <div class="hero-labels" id="heroLabels">
+      <div class="hl-bl"><span class="lab">Seu próximo negócio<br>pode estar ao seu lado</span></div>
+      <span class="lab hl-br">Goiânia, GO</span>
+      <a class="lab hl-bc" href="#manifesto" data-go="#manifesto">Explore o @work ↓</a>
+      <span class="lab hl-tr">Raio de 100 m</span>
     </div>
-    <div class="tcred lab">Fotos de Goiânia: Boaventuravinicius, Wikimedia Commons, CC BY-SA 3.0 e 4.0</div>
+  </div>
+  <svg class="sign" viewBox="0 0 100 100" aria-hidden="true"><path id="signArc" d="M88 50 A38 38 0 1 0 76.87 76.87"/><path id="signDot" d="M62 50 A12 12 0 1 0 38 50 A12 12 0 1 0 62 50"/></svg>
+</section>
+
+<!-- 3. Manifesto -->
+<section id="manifesto" class="mani" data-theme="light">
+  <canvas class="topo2" aria-hidden="true"></canvas>
+  <div class="mani-sticky">
+    <span class="lab mani-k"><svg><use href="#at"/></svg>Por que o @work existe</span>
+    <h2 class="mani-h rv"><span class="ln"><span>Você já esteve</span></span><span class="ln"><span>a poucos passos</span></span><span class="ln"><span>da <em>pessoa certa.</em></span></span></h2>
+    <p class="mani-p rv-p">O cliente que você procura, o sócio que faltava, a indicação que abre a próxima porta.</p>
+  </div>
+  <figure class="ph" data-speed="0.5" style="--x:6%;--y:4%;--w:22vw" data-slot="foto-manifesto-1"><img src="img/gyn-2.jpg" alt="Goiânia" loading="lazy"><figcaption class="lab">Goiânia · 01</figcaption></figure>
+  <figure class="ph" data-speed="1.1" style="--x:72%;--y:10%;--w:18vw" data-slot="foto-manifesto-2"><img src="img/tela-pessoas.jpg" alt="Tela Pessoas aqui do app @work" loading="lazy"><figcaption class="lab">Pessoas aqui</figcaption></figure>
+  <figure class="ph" data-speed="0.8" style="--x:58%;--y:46%;--w:26vw" data-slot="foto-manifesto-3"><img src="img/gyn-3.jpg" alt="Goiânia" loading="lazy"><figcaption class="lab">Goiânia · 02</figcaption></figure>
+  <figure class="ph" data-speed="1.35" style="--x:14%;--y:52%;--w:15vw" data-slot="foto-manifesto-4"><img src="img/tela-visivel.jpg" alt="Tela Presença confirmada do app @work" loading="lazy"><figcaption class="lab">Visível agora</figcaption></figure>
+  <figure class="ph" data-speed="0.65" style="--x:30%;--y:78%;--w:30vw" data-slot="foto-manifesto-5"><img src="img/gyn-1.jpg" alt="Goiânia" loading="lazy"><figcaption class="lab">Goiânia · 03</figcaption></figure>
+  <figure class="ph" data-speed="1.2" style="--x:80%;--y:74%;--w:16vw" data-slot="foto-manifesto-6"><img src="img/gyn-4.jpg" alt="Goiânia" loading="lazy"><figcaption class="lab">Goiânia · 04</figcaption></figure>
+  <p class="mani-q q1">No mesmo prédio, <b>nunca tinham se falado.</b></p>
+  <p class="mani-q q2">A 30 metros, <b>o sócio que faltava.</b></p>
+  <span class="lab mani-cred">Fotos de Goiânia: Boaventuravinicius, Wikimedia Commons, CC BY-SA 3.0 e 4.0</span>
+</section>
+
+<!-- 4. Radar -->
+<section id="radar" class="radar" data-theme="dark">
+  <div class="radar-stage">
+    <canvas id="radarC" aria-hidden="true"></canvas>
+    <div class="phone" id="phone"><div class="scr"><img src="img/app.jpg" alt="Feed do app @work"><img id="app2" src="img/app2.jpg" alt="Tela Conectar do app @work"></div></div>
+    <div class="radar-cap">
+      <div class="rc" data-k="0"><span class="lab"><b>01</b> · Fique visível</span><p>Veja quem está a até <em>100 m</em> de você.</p></div>
+      <div class="rc" data-k="1"><span class="lab"><b>02</b> · Veja quem está aqui</span><p>O que cada um <em>faz, oferece</em> e procura.</p></div>
+      <div class="rc" data-k="2"><span class="lab"><b>03</b> · Conecte com um motivo</span><p>O pedido diz o porquê. O WhatsApp só abre <em>depois do aceite.</em></p></div>
+    </div>
+    <span class="lab radar-side">Só quem também está<br>por perto vê você</span>
   </div>
 </section>
-<section id="split" aria-label="Ofereço e Procuro">
-  <div class="half of on" data-h="0"><div><h3>Ofereço</h3><p class="k">O que você faz e pode oferecer para quem está por perto.</p></div>
-    <div class="pc"><span class="t">Ofereço</span><p>Fotografia de arquitetura para lançamentos e imóveis de alto padrão.</p><div class="ex lab">Post de exemplo</div></div></div>
-  <div class="half pr" data-h="1"><div><h3>Procuro</h3><p class="k">O que você precisa agora, dito com clareza.</p></div>
-    <div class="pc"><span class="t">Procuro</span><p>Procuro fornecedor de eventos para o lançamento de um residencial em dezembro. Alguém por aqui?</p><div class="ex lab">Post de exemplo</div></div></div>
-  <div id="opp" class="lab"><b>Oportunidade</b><span>Vagas, parcerias e indicações para quem está ao seu lado.</span></div>
+
+<!-- 5. Ofereço / Procuro -->
+<section id="split" class="split" data-theme="light">
+  <div class="half of on" data-h="0" data-cur="Ver">
+    <div class="half-t">
+      <span class="lab">01</span>
+      <h2 class="tt"><span class="serif">O que eu</span><span class="sans">Ofereço</span></h2>
+      <p>O que você faz e pode oferecer para quem está por perto.</p>
+    </div>
+    <div class="half-v">
+      <div class="half-ph"><img src="img/tela-pessoas.jpg" alt="Tela Pessoas aqui do app @work" loading="lazy"></div>
+      <div class="post"><span class="tag of">Ofereço</span><p>Fotografia de arquitetura para lançamentos e imóveis de alto padrão.</p><span class="lab">Post de exemplo</span></div>
+    </div>
+  </div>
+  <div class="half pr" data-h="1" data-cur="Ver">
+    <div class="half-t">
+      <span class="lab">02</span>
+      <h2 class="tt"><span class="serif">O que eu</span><span class="sans">Procuro</span></h2>
+      <p>O que você precisa agora, dito com clareza.</p>
+    </div>
+    <div class="half-v">
+      <div class="half-ph"><img src="img/tela-pedido.jpg" alt="Tela de pedido de conexão do app @work" loading="lazy"></div>
+      <div class="post"><span class="tag pr">Procuro</span><p>Procuro fornecedor de eventos para o lançamento de um residencial em dezembro. Alguém por aqui?</p><span class="lab">Post de exemplo</span></div>
+    </div>
+  </div>
+  <div class="opp lab"><b>Oportunidade</b><span>Vagas, parcerias e indicações para quem está ao seu lado.</span></div>
 </section>
-<section id="how" aria-label="Como funciona" data-cur="Arraste">
-  <div class="hd"><h3>Como funciona</h3><span class="lab" style="color:var(--muted)">Arraste →</span></div>
-  <div class="gtrack" id="gtrack">
-    <div class="gi"><div class="num">01</div><div class="ph"><img src="img/tela-visivel.jpg" alt="Tela Presença confirmada" loading="lazy"></div><h4>Fique visível</h4><p>Só quem também está por perto vê você.</p></div>
-    <div class="gi"><div class="num">02</div><div class="ph"><img src="img/tela-pessoas.jpg" alt="Tela Pessoas aqui" loading="lazy"></div><h4>Veja quem está aqui</h4><p>O que cada um faz, oferece e procura.</p></div>
-    <div class="gi"><div class="num">03</div><div class="ph"><img src="img/tela-pedido.jpg" alt="Tela de pedido de conexão" loading="lazy"></div><h4>Conecte com um motivo</h4><p>O pedido diz o porquê. A outra pessoa aceita ou recusa.</p></div>
-    <div class="gi"><div class="num">04</div><div class="ph"><img src="img/tela-chat.jpg" alt="Tela de conversa" loading="lazy"></div><h4>Converse e libere o WhatsApp</h4><p>O WhatsApp só abre depois do aceite.</p></div>
+
+<!-- 6. Como funciona: galeria por arraste -->
+<section id="como" class="how" data-theme="dark">
+  <div class="how-hd">
+    <h2 class="tt"><span class="serif">Como</span><span class="sans">Funciona</span></h2>
+    <p>Quatro passos entre estar no mesmo lugar e começar uma conversa. Arraste para ver.</p>
+  </div>
+  <div class="how-stage" id="howStage" data-cur="Arraste">
+    <div class="how-big" aria-hidden="true"><span id="howBig">Fique visível</span></div>
+    <span class="how-n lab"><b id="howN">01</b> / 04</span>
+    <div class="how-phone" id="howPhone">
+      <img src="img/tela-visivel.jpg" alt="Tela Presença confirmada" class="on">
+      <img src="img/tela-pessoas.jpg" alt="Tela Pessoas aqui" loading="lazy">
+      <img src="img/tela-pedido.jpg" alt="Tela de pedido de conexão" loading="lazy">
+      <img src="img/tela-chat.jpg" alt="Tela de conversa" loading="lazy">
+    </div>
+    <div class="how-info">
+      <h3 id="howT">Fique visível</h3>
+      <p id="howP">Só quem também está por perto vê você.</p>
+      <a class="lk lab" href="https://apps.apple.com/br/app/id6829522088">Ver no app ↗</a>
+    </div>
+    <button class="how-arrow prev mag" id="howPrev" aria-label="Passo anterior">←</button>
+    <button class="how-arrow next mag" id="howNext" aria-label="Próximo passo">→</button>
+  </div>
+  <div class="how-thumbs" id="howThumbs">
+    <button class="on"><img src="img/tela-visivel.jpg" alt="" loading="lazy"><span class="lab">01 · Fique visível</span></button>
+    <button><img src="img/tela-pessoas.jpg" alt="" loading="lazy"><span class="lab">02 · Veja quem está aqui</span></button>
+    <button><img src="img/tela-pedido.jpg" alt="" loading="lazy"><span class="lab">03 · Conecte com um motivo</span></button>
+    <button><img src="img/tela-chat.jpg" alt="" loading="lazy"><span class="lab">04 · Converse</span></button>
   </div>
 </section>
-<section id="priv" aria-label="Privacidade">
-  <h3>Sua localização <b>é sua.</b></h3>
-  <div id="plist">
-    <div class="pl-row" data-i="0"><span class="n">01</span><span class="t">Ninguém vê seu ponto nem sua distância.</span></div>
-    <div class="pl-row" data-i="1"><span class="n">02</span><span class="t">Só com o app aberto, nunca em segundo plano.</span></div>
-    <div class="pl-row" data-i="2"><span class="n">03</span><span class="t">Contato só com motivo e aceite.</span></div>
-    <div class="pl-row" data-i="3"><span class="n">04</span><span class="t">WhatsApp liberado só depois do aceite.</span></div>
-    <div class="pl-row" data-i="0"><span class="n">05</span><span class="t">Invisível a qualquer momento.</span></div>
+
+<!-- 7. Privacidade: lista editorial -->
+<section id="privacidade" class="priv" data-theme="dark">
+  <div class="priv-hd">
+    <h2 class="tt"><span class="serif">Sua localização</span><span class="sans">É sua.</span></h2>
+    <a class="lk lab" href="/privacidade">Política de privacidade ↗</a>
   </div>
-  <a class="lk lab" href="/privacidade">Política de privacidade ↗</a>
+  <ol class="plist" id="plist">
+    <li data-img="0"><button class="pr-row"><span class="n">01</span><span class="t">Ninguém vê seu ponto nem sua distância.</span><span class="lab k">Localização</span></button>
+      <div class="pr-d"><p>Quem está por perto vê só que você está a até 100 metros. Nunca o seu ponto no mapa nem a distância até você.</p></div></li>
+    <li data-img="1"><button class="pr-row"><span class="n">02</span><span class="t">Só com o app aberto, nunca em segundo plano.</span><span class="lab k">Permissão</span></button>
+      <div class="pr-d"><p>A localização é usada só com o app aberto. Ela é apagada quando você fica invisível, quando o tempo escolhido termina ou quando você se afasta.</p></div></li>
+    <li data-img="2"><button class="pr-row"><span class="n">03</span><span class="t">Contato só com motivo e aceite.</span><span class="lab k">Conexão</span></button>
+      <div class="pr-d"><p>Para conectar, você diz o porquê. A outra pessoa aceita ou recusa.</p></div></li>
+    <li data-img="3"><button class="pr-row"><span class="n">04</span><span class="t">WhatsApp liberado só depois do aceite.</span><span class="lab k">Contato</span></button>
+      <div class="pr-d"><p>Seu número aparece só para quem teve o pedido de contato aceito.</p></div></li>
+    <li data-img="0"><button class="pr-row"><span class="n">05</span><span class="t">Invisível a qualquer momento.</span><span class="lab k">Controle</span></button>
+      <div class="pr-d"><p>Fique invisível quando quiser: você some na hora e sua posição é apagada.</p></div></li>
+    <li data-img="1"><button class="pr-row"><span class="n">06</span><span class="t">Posts que expiram em 12 horas.</span><span class="lab k">Conteúdo</span></button>
+      <div class="pr-d"><p>O que você publica vale para quem está por perto agora e expira em 12 horas.</p></div></li>
+  </ol>
 </section>
-<div id="pfloat"><img src="img/tela-visivel.jpg" alt=""><img src="img/tela-pessoas.jpg" alt=""><img src="img/tela-pedido.jpg" alt=""><img src="img/tela-chat.jpg" alt=""></div>
-<footer id="foot">
-  <div class="big" id="bigW"><i><svg viewBox="0 0 100 100" style="height:.72em;width:.72em;margin-right:.04em;vertical-align:-.02em"><path d="M88 50 A38 38 0 1 0 76.87 76.87" fill="none" stroke="#F3F4F6" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="50" r="12" fill="#7DF0C8"/></svg>work</i></div>
-  <div class="row lab"><span>Seu próximo negócio pode estar ao seu lado.</span><span><a href="/termos">Termos</a> · <a href="/privacidade">Privacidade</a> · <a href="mailto:contato@useatwork.app">contato@useatwork.app</a></span></div>
+<div id="pfloat" aria-hidden="true"><img src="img/tela-visivel.jpg" alt="" loading="lazy"><img src="img/tela-pessoas.jpg" alt="" loading="lazy"><img src="img/tela-pedido.jpg" alt="" loading="lazy"><img src="img/tela-chat.jpg" alt="" loading="lazy"></div>
+
+<!-- 8. Baixar -->
+<section id="baixar" class="dl" data-theme="light">
+  <div class="dl-t">
+    <span class="lab dl-k"><svg><use href="#at"/></svg>Grátis · iPhone</span>
+    <h2 class="tt big"><span class="serif">Baixe o</span><span class="sans">@work</span></h2>
+    <p>Fique visível, veja quem está a até 100 metros e conecte com um motivo.</p>
+    <a class="btn btn-lg mag" href="https://apps.apple.com/br/app/id6829522088" aria-label="Baixar na App Store"><span class="roll" aria-hidden="true"><span data-t="Baixar na App Store ↗">Baixar na App Store ↗</span></span></a>
+  </div>
+  <div class="dl-v">
+    <figure class="dlp p1" data-speed="0.6"><img src="img/tela-visivel.jpg" alt="Tela Presença confirmada" loading="lazy"></figure>
+    <figure class="dlp p2" data-speed="1.1"><img src="img/app.jpg" alt="Feed do app @work" loading="lazy"></figure>
+    <figure class="dlp p3" data-speed="0.85"><img src="img/tela-chat.jpg" alt="Tela de conversa" loading="lazy"></figure>
+  </div>
+</section>
+
+<!-- 9. Quem está por perto -->
+<section class="who" data-theme="light" aria-label="Quem está no @work">
+  <span class="lab who-k">Quem está ao seu lado</span>
+  <div class="who-mq"><div class="who-tr" id="whoTr"></div></div>
+</section>
+
+<!-- 10. Rodapé -->
+<footer class="ft" id="contato" data-theme="dark">
+  <div class="ft-panel">
+    <svg class="ft-at"><use href="#at"/></svg>
+    <h2 class="ft-h rv"><span class="ln"><span class="serif">Seu próximo negócio</span></span><span class="ln"><span>pode estar ao seu lado.</span></span></h2>
+    <div class="ft-cols lab">
+      <div><span class="ft-k">Páginas</span><a href="#inicio" data-go="#inicio">Início</a><a href="#como" data-go="#como">Como funciona</a><a href="#privacidade" data-go="#privacidade">Privacidade</a><a href="/termos">Termos</a></div>
+      <a class="btn mag ft-btn" href="https://apps.apple.com/br/app/id6829522088" aria-label="Baixar o app"><span class="roll" aria-hidden="true"><span data-t="Baixar o app ↗">Baixar o app ↗</span></span></a>
+      <div class="r"><span class="ft-k">Fale com a gente</span><a href="mailto:contato@useatwork.app">contato@useatwork.app</a><a href="https://apps.apple.com/br/app/id6829522088">App Store</a><button class="top" id="toTop">Voltar ao topo ↑</button></div>
+    </div>
+    <div class="ft-word" aria-hidden="true"><span id="ftWord"><svg><use href="#at"/></svg>work</span></div>
+    <div class="ft-row lab"><span>© 2026 @work</span><span><a href="/privacidade">Política de privacidade</a> · <a href="/termos">Termos</a></span></div>
+  </div>
 </footer>
+
 </main>
-<div id="spacer"></div>
 
-<div id="cur"><i></i></div>
-<div id="ring"><b></b></div>
-
-<script>
-const Q = new URLSearchParams(location.search);
-const REC = Q.has('rec');
-const M = Q.get('layout') ? Q.get('layout') === 'mobile' : matchMedia('(max-width: 760px)').matches;
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (M) document.body.classList.add('m');
-const $ = s => document.getElementById(s);
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const ease = t => 1 - Math.pow(1 - clamp(t), 3);
-const io = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const seg = (p, a, b) => clamp((p - a) / (b - a));
-let T = 0, IDLE = false;
-
-/* carregamento real */
-const imgs = [...document.images].filter(i => i.loading !== 'lazy'); let ok = 0; const total = imgs.length + 1;
-document.fonts.ready.then(() => ok++);
-imgs.forEach(i => i.complete ? ok++ : (i.onload = i.onerror = () => ok++));
-
-/* canvases com DPR limitado (leve em qualquer aparelho) */
-const DPR = Math.min(devicePixelRatio || 1, 2);
-function fit(c) { const w = c.clientWidth, h = c.clientHeight; if (c.width !== w * DPR) { c.width = w * DPR; c.height = h * DPR; } const x = c.getContext('2d'); x.setTransform(DPR, 0, 0, DPR, 0, 0); return [x, w, h]; }
-
-function drawTopo(c, mx, my) {
-  const [x, w, h] = fit(c); x.clearRect(0, 0, w, h); x.lineWidth = 1;
-  const cx = w * .5 + mx * 16, cy = h * (M ? .5 : .54) + my * 10, st = M ? 30 : 44;
-  for (let i = 1; i < 24; i++) {
-    x.strokeStyle = i % 6 ? 'rgba(8,9,11,.07)' : 'rgba(8,9,11,.14)'; x.beginPath();
-    for (let k = 0; k <= 120; k++) {
-      const a = k / 120 * Math.PI * 2, A = 6 + i * 2.4;
-      const r = i * st + A * (Math.sin(3 * a + T * .25 + i * .5) * .5 + Math.sin(5 * a - T * .17 + i) * .3 + Math.sin(2 * a + i * 1.7 + T * .1) * .7);
-      const px = cx + Math.cos(a) * r * 1.25, py = cy + Math.sin(a) * r * .8; k ? x.lineTo(px, py) : x.moveTo(px, py);
-    }
-    x.stroke();
-  }
-}
-
-/* radar limpo: três anéis, um feixe, o seu ponto e quem está visível */
-const people = [[.62, .55, '#7DF0C8'], [.78, 2.4, '#FFB35C'], [.44, 3.9, '#9A8CFF'], [.86, 5.1, '#7DF0C8']];
-function drawRadar(c, k, show, size) {
-  const [x, w, h] = fit(c); x.clearRect(0, 0, w, h);
-  const cx = w / 2, cy = h / 2, R = size / 2;
-  x.lineWidth = 1;
-  [1, .66, .33].forEach((f, i) => { x.strokeStyle = `rgba(125,240,200,${i ? .16 : .55})`; x.beginPath(); x.arc(cx, cy, R * f * (.92 + .08 * k), 0, Math.PI * 2); x.stroke(); });
-  const a = T * .9;
-  if (x.createConicGradient) {
-    const g = x.createConicGradient(a - .9, cx, cy);
-    g.addColorStop(0, 'rgba(125,240,200,0)'); g.addColorStop(.143, 'rgba(125,240,200,.16)'); g.addColorStop(.144, 'rgba(125,240,200,0)');
-    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fill();
-  }
-  x.strokeStyle = 'rgba(125,240,200,.85)'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); x.stroke();
-  const pu = (T * .8) % 1; x.strokeStyle = `rgba(125,240,200,${(1 - pu) * .6})`; x.beginPath(); x.arc(cx, cy, 8 + pu * 40, 0, Math.PI * 2); x.stroke();
-  x.fillStyle = '#7DF0C8'; x.beginPath(); x.arc(cx, cy, 6, 0, Math.PI * 2); x.fill();
-  people.forEach(([r, ang, col], i) => {
-    const v = clamp(show * people.length - i); if (v <= 0) return;
-    const d = ((a - ang) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2), lit = Math.exp(-d * 1.6);
-    const px = cx + Math.cos(ang) * R * r, py = cy + Math.sin(ang) * R * r;
-    const gr = x.createRadialGradient(px, py, 0, px, py, 26); gr.addColorStop(0, col + 'AA'); gr.addColorStop(1, col + '00');
-    x.globalAlpha = v * (.35 + .65 * lit); x.fillStyle = gr; x.beginPath(); x.arc(px, py, 26, 0, Math.PI * 2); x.fill();
-    x.globalAlpha = v; x.fillStyle = col; x.beginPath(); x.arc(px, py, 4, 0, Math.PI * 2); x.fill(); x.globalAlpha = 1;
-  });
-  x.fillStyle = 'rgba(125,240,200,.8)'; x.font = '500 11px Geist'; x.textAlign = 'center';
-  x.fillText('RAIO DE 100 M', cx, cy - R * (.92 + .08 * k) - 10);
-}
-
-/* lente líquida, no modelo do capacete do landonorris.com: o mouse deixa um rastro de tinta que
-   escorre na direção do movimento; na cidade revela a outra Goiânia e no papel vira uma mancha clara */
-const lensC = $('lens'), lensM = document.createElement('canvas'), lt = [];
-let lensOn = true, lpx = 0, lpy = 0, lsp = 0;
-const LIFE = 1.15;
-function drawLens(LR, cr, dt) {
-  const [x, w, h] = fit(lensC);
-  if (LR < 2) { if (lensOn) { x.clearRect(0, 0, w, h); lt.length = 0; lensOn = false; } return; }
-  lensOn = true;
-  const hx = mouse.lx, hy = mouse.ly, vx = (hx - lpx) / Math.max(dt, 1e-3), vy = (hy - lpy) / Math.max(dt, 1e-3);
-  const sp = Math.hypot(vx, vy); lsp += (Math.min(sp / 1400, 1) - lsp) * Math.min(1, dt * 6);
-  if (Math.hypot(hx - lpx, hy - lpy) > 1.5) lt.push({ x: hx, y: hy, vx: vx * .22, vy: vy * .22, t: T, r: LR * (.5 + .5 * Math.min(sp / 1400, 1)) });
-  lpx = hx; lpy = hy;
-  // a tinta continua andando e freia, como num fluido
-  const k = Math.pow(.08, dt);
-  lt.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= k; q.vy *= k; });
-  while (lt.length && T - lt[0].t > LIFE) lt.shift();
-  if (lensM.width !== w || lensM.height !== h) { lensM.width = w; lensM.height = h; }
-  const m = lensM.getContext('2d'); m.clearRect(0, 0, w, h);
-  if (typeof m.filter === 'string') m.filter = 'url(#goo)';
-  m.fillStyle = m.strokeStyle = '#000'; m.lineCap = m.lineJoin = 'round';
-  const rad = q => q.r * Math.pow(1 - (T - q.t) / LIFE, .65);
-  // fita contínua entre os pontos do rastro
-  for (let i = 1; i < lt.length; i++) { const a = lt[i - 1], b = lt[i], r = Math.min(rad(a), rad(b)); if (r < 1) continue;
-    m.lineWidth = r * 2; m.beginPath(); m.moveTo(a.x, a.y); m.lineTo(b.x, b.y); m.stroke(); }
-  // cabeça: pequena parada, cresce com a velocidade, com gotas que ondulam
-  m.beginPath();
-  const blob = (cx, cy, r) => { if (r > 1) { m.moveTo(cx + r, cy); m.arc(cx, cy, r, 0, Math.PI * 2); } };
-  const HR = LR * (.42 + .58 * lsp);
-  blob(hx, hy, HR * (1 + .05 * Math.sin(T * 2.3)));
-  for (let i = 0; i < 3; i++) { const a = T * (1.2 + i * .3) + i * 2.1, d = HR * (.5 + .1 * Math.sin(T * 1.7 + i));
-    blob(hx + Math.cos(a) * d, hy + Math.sin(a) * d, HR * (.45 + .08 * Math.sin(T * 2.1 + i * 2))); }
-  m.fill(); m.filter = 'none';
-  // pinta: mancha clara no papel e a outra Goiânia dentro do círculo; depois recorta pela máscara
-  x.clearRect(0, 0, w, h);
-  x.fillStyle = 'rgba(8,9,11,.055)'; x.fillRect(0, 0, w, h);
-  const img = $('cityIa'), iw = img.naturalWidth || 1, ih = img.naturalHeight || 1, s = Math.max(cr.width / iw, cr.height / ih);
-  x.save(); x.beginPath(); x.arc(cr.left + cr.width / 2, cr.top + cr.height / 2, cr.width / 2, 0, Math.PI * 2); x.clip();
-  x.clearRect(0, 0, w, h);
-  x.drawImage(img, cr.left + (cr.width - iw * s) / 2, cr.top + (cr.height - ih * s) / 2, iw * s, ih * s);
-  x.restore();
-  x.globalCompositeOperation = 'destination-in'; x.drawImage(lensM, 0, 0, w, h); x.globalCompositeOperation = 'source-over';
-}
-
-/* letreiro @work que passa por trás do cartão quando a rolagem começa */
-const AT = '<svg viewBox="0 0 100 100"><path d="M88 50 A38 38 0 1 0 76.87 76.87" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="50" r="12" fill="#7DF0C8"/></svg>';
-const mqFill = (el, html) => { el.innerHTML = `<span>${html}</span>`.repeat(6); };
-mqFill($('mq1'), 'Rede profissional por proximidade');
-mqFill($('mq2'), AT + 'work');
-
-/* a história do início toca sozinha, em loop: pausa em cada cena e flui para a próxima */
-const STOPS = [[0, 5.5], [.13, 2.6], [.4, 3], [.585, 2.4], [.68, 2.6], [.93, 4.2]];   // [progresso, pausa em s]
-const MOVES = [3.2, 3.6, 3.2, 2, 3.6, 3.4];                                         // duração de cada passagem; a última volta ao início
-const LOOP = STOPS.reduce((a, s) => a + s[1], 0) + MOVES.reduce((a, b) => a + b, 0);
-function autoP(ht) {
-  if (ht < 0) return 0;
-  let t = ht % LOOP;
-  for (let i = 0; i < STOPS.length; i++) {
-    if (t < STOPS[i][1]) return STOPS[i][0];
-    t -= STOPS[i][1];
-    const to = i + 1 < STOPS.length ? STOPS[i + 1][0] : 0;
-    if (t < MOVES[i]) return STOPS[i][0] + (to - STOPS[i][0]) * io(t / MOVES[i]);
-    t -= MOVES[i];
-  }
-  return 0;
-}
-
-/* entrada */
-const mouse = { x: innerWidth * .58, y: innerHeight * .48, lx: innerWidth * .58, ly: innerHeight * .48 };
-let lastMove = -99; addEventListener('pointermove', e => { mouse.x = mouse.rx = e.clientX; mouse.y = mouse.ry = e.clientY; if (e.pointerType === 'mouse') lastMove = T; });
-window.__touch = (x, y) => { mouse.x = x; mouse.y = y; };
-const cur = $('cur');
-
-const caps = [
-  ['01 · Goiânia, GO', 'É daqui que a gente sai.'],
-  ['02 · Fique visível', 'Veja quem está a até 100 m de você.'],
-  ['03 · Conecte com um motivo', 'O pedido diz o porquê. O WhatsApp só abre depois do aceite.'],
-  ['04 · @work', ''],
-];
-const dots = [...$('prog').children];
-let shown = 0, doneAt = -1, cutAt = -1, capI = -1;
-
-function update(dt) {
-  T += dt;
-  if (cutAt < 0 || T - cutAt < 1) {
-    shown = Math.min(ok / total, shown + dt * .6);
-    $('n').textContent = Math.round(shown * 100); $('bar').style.width = shown * 100 + '%';
-    if (shown >= 1 && doneAt < 0) doneAt = T;
-    if (doneAt > 0 && cutAt < 0 && T - doneAt > .3) { cutAt = T; document.body.classList.remove('lock'); }
-    if (cutAt > 0) { const k = io((T - cutAt) / .8); $('pre').style.transform = `translateY(${-k * 100}%)`; if (k >= 1) $('pre').style.display = 'none'; }
-  }
-  const ht = cutAt > 0 ? T - cutAt : -1;
-  const st = $('story'), H = innerHeight, W = innerWidth;
-  // rolagem suave (computador) ou nativa (celular / movimento reduzido)
-  const tgt = scrollY;
-  if (SMOOTH) { sy += (tgt - sy) * Math.min(1, dt * 7.5); if (Math.abs(tgt - sy) < .05) sy = tgt; wrap.style.transform = `translate3d(0,${-sy}px,0)`; }
-  else sy = tgt;
-  const vel = (sy - psy) / Math.max(dt, 1e-3); psy = sy;
-  if (SMOOTH) $('stage').style.transform = `translate3d(0,${clamp(sy - st.offsetTop, 0, st.offsetHeight - H)}px,0)`;
-  const p = autoP(ht);
-  extras(dt, vel, H, W); extras2(dt, H, W);
-  // anima sozinho: sem mouse (ou no celular), um ponteiro automático passeia pela tela
-  IDLE = (!REC || Q.has('idle')) && (M || T - lastMove > 2.5);
-  if (IDLE) { mouse.x = W * (.5 + .2 * Math.sin(T * .45) + .06 * Math.sin(T * 1.3)); mouse.y = H * (.5 + .15 * Math.sin(T * .33 + 1)); }
-  mouse.lx += (mouse.x - mouse.lx) * Math.min(1, dt * 7); mouse.ly += (mouse.y - mouse.ly) * Math.min(1, dt * 7);
-  const mx = mouse.lx / W - .5, my = mouse.ly / H - .5;
-
-  // fases
-  const tr = seg(p, .1, .3);        // cidade vira radar
-  const rd = seg(p, .26, .4);       // radar aparece e ganha pessoas
-  const ph = seg(p, .4, .58);       // celular entra
-  const sw = seg(p, .58, .66);      // tela troca para Conectar
-  const fn = seg(p, .72, .9);      // frase final
-
-  // 1. cartão-postal
-  const paperOp = 1 - io(seg(p, .15, .23));
-  $('paper').style.opacity = paperOp;
-  if (paperOp > 0) drawTopo($('topo'), mx, my);
-  const card = io(seg(p, .015, .12));
-  const cy0 = card * (M ? 9 : 8), cx0 = card * (M ? 5 : 12);
-  $('paper').style.clipPath = card > 0 ? `inset(${cy0}% ${cx0}% round ${card * 28}px)` : 'none';
-  document.body.classList.toggle('dark', paperOp < .5 || card > .35);
-  if (M) { const hn = $('heroName'); hn.style.opacity = 1 - card; hn.style.transform = `translateY(${card * 40}px)`; }
-  const mqOp = io(seg(p, .01, .07)) * (1 - io(seg(p, .2, .27)));
-  $('mq').style.opacity = mqOp;
-  if (mqOp > 0) { const off = sy * .55 + T * 30;
-    $('mq1').style.transform = `translate3d(${-(off % ($('mq1').scrollWidth / 2))}px,0,0)`;
-    $('mq2').style.transform = `translate3d(${(off % ($('mq2').scrollWidth / 2)) - $('mq2').scrollWidth / 2}px,0,0)`; }
-  const intro = ht < 0 ? 0 : io(ht / 1.2);
-  const cs = (.86 + intro * .14) * (1 + io(tr) * .5) * (1 + .025 * Math.sin(T * .35));
-  const city = $('city');
-  city.style.transform = `translate(calc(-50% + ${mx * 12}px),calc(-50% + ${my * 8}px)) scale(${cs})`;
-  city.style.boxShadow = `0 40px 100px rgba(8,9,11,${.28 * (1 - tr)})`;
-  $('cityIa').style.opacity = io(seg(tr, .2, .7));
-  $('cityL').style.opacity = 1 - io(seg(tr, .6, 1));
-  $('prov').style.opacity = (ht < 0 ? 0 : ease((ht - .6) / .5)) * (1 - seg(p, .04, .1));
-
-  // lente só no começo
-  const lensK = (ht < 0 ? 0 : ease((ht - 1) / .6)) * (1 - seg(p, .06, .12));
-  const LR = (M ? 90 : 150) * lensK;
-  drawLens(LR, city.getBoundingClientRect(), dt);
-
-  // 2. radar limpo
-  const cityPx = city.getBoundingClientRect().width;
-  const radarOp = io(seg(p, .22, .32)) * (1 - io(fn) * .85);
-  $('radarL').style.opacity = radarOp;
-  const rsize = Math.min(W, H) * (M ? .9 : .78) * (1 - io(ph) * .1) * (1 + io(fn) * .6);
-  if (radarOp > 0) drawRadar($('radar'), io(rd), seg(p, .3, .4), rsize);
-
-  // 3. celular com o app
-  const phone = $('phone');
-  const py = (1 - io(ph)) * 110 - io(fn) * 8 + Math.sin(T * 1.1) * .8;
-  phone.style.transform = `translate(-50%,calc(-50% + ${py}vh)) rotate(${(1 - io(ph)) * 6}deg) scale(${1 - io(fn) * .15})`;
-  $('phoneL').style.opacity = io(seg(ph, 0, .3)) * (1 - io(seg(fn, 0, .6)));
-  autoSw += (((ph > .98 && sw < .02 && Math.sin(T * .7) > .2) ? 1 : 0) - autoSw) * Math.min(1, dt * 3);
-  $('app2').style.opacity = Math.max(io(sw), autoSw);
-
-  // 4. frase final
-  $('final').style.opacity = io(seg(fn, .2, .6));
-  $('final').querySelectorAll('i').forEach((el, i) => el.style.transform = `translateY(${(1 - io(seg(fn, .25 + i * .12, .85 + i * .12))) * 105}%)`);
-
-  // legendas e progresso
-  const ci = p < .2 ? 0 : p < .4 ? 1 : p < .7 ? 2 : 3;
-  if (ci !== capI) { capI = ci; $('capN').textContent = caps[ci][0]; $('capT').textContent = caps[ci][1]; }
-  const capFade = ht < 0 ? 0 : ease((ht - .8) / .5);
-  const edge = [[0, .2], [.2, .4], [.4, .7], [.7, 1]][ci];
-  const inSeg = (p - edge[0]) / (edge[1] - edge[0]);
-  $('cap').style.opacity = capFade * (ci === 3 ? 0 : (ci === 0 ? seg(p, .06, .1) : ci === 2 ? io(seg(ph, .75, 1)) : 1) * clamp(Math.min(inSeg * 6 + (ci === 0 ? 1 : 0), (1 - inSeg) * 6)));
-  $('cap').style.color = paperOp > .5 ? 'var(--ink)' : 'var(--white)';
-  dots.forEach((d, i) => d.classList.toggle('on', i === ci));
-
-  if (!M) {
-    const cx = IDLE ? (mouse.rx ?? -99) : mouse.x, cy = IDLE ? (mouse.ry ?? -99) : mouse.y;
-    cur.style.transform = `translate(${cx}px,${cy}px)`;
-    // anel segue o cursor com atraso; sobre algo clicável, gruda no centro do elemento
-    let tx = cx, ty = cy;
-    if (hovEl && hovEl.matches('.btn,.sq')) { const r = hovEl.getBoundingClientRect(); tx = cx + (r.left + r.width / 2 - cx) * .5; ty = cy + (r.top + r.height / 2 - cy) * .5; }
-    ring.x += (tx - ring.x) * Math.min(1, dt * 12); ring.y += (ty - ring.y) * Math.min(1, dt * 12);
-    ringEl.style.transform = `translate(${ring.x}px,${ring.y}px)`;
-  }
-}
-
-/* v7: cursor reage ao que está embaixo dele */
-const ringEl = $('ring'), ringB = ringEl.firstChild, ring = { x: -99, y: -99 }; let hovEl = null;
-const HOV = 'a,.half,.tit,.gi,.tq,.band span:not(.dot),#opp,[data-cur]';
-if (!M) addEventListener('pointerover', e => {
-  if (e.pointerType !== 'mouse') return;
-  const el = e.target.closest(HOV); hovEl = el;
-  const lbl = el ? el.closest('[data-cur]')?.dataset.cur || '' : '';
-  ringB.textContent = lbl;
-  ringEl.classList.toggle('lbl', !!lbl); ringEl.classList.toggle('on', !!el && !lbl); cur.classList.toggle('on', !!el);
-});
-document.querySelectorAll('.btn').forEach(b => { const t = b.textContent.trim(); b.setAttribute('aria-label', t); b.innerHTML = `<span class="roll" aria-hidden="true"><span data-t="${t}">${t}</span></span>`; });
-
-/* v6: rolagem suave, faixas, manifesto, rodapé, botões magnéticos */
-const SMOOTH = !M && !RM;
-const wrap = $('wrap'); let sy = 0, psy = 0;
-if (SMOOTH) { document.body.classList.add('sm'); const sz = () => $('spacer').style.height = wrap.offsetHeight + 'px'; sz(); addEventListener('resize', sz); addEventListener('load', sz); }
-const words1 = ['Corretor', 'Arquiteta', 'Advogado', 'Designer', 'Investidora', 'Engenheiro', 'Fundadora', 'Contador'];
-const words2 = [['Ofereço', 'o'], ['Procuro', 's'], ['Oportunidade', 'p']];
-const fill = (el, html) => { el.innerHTML = `<div class="tr">${html}${html}</div>`; return el.firstChild; };
-const tr1 = fill($('b1'), words1.map(w => `<span>${w}</span><span class="dot">·</span>`).join(''));
-const tr2 = fill($('b2'), words2.map(([w, c]) => `<span class="${c}">${w}</span><span class="dot">·</span>`).join('').repeat(2));
-let autoSw = 0, o1 = 0, o2 = 0, skew = 0, maniAt = -1, footAt = -1;
-const mags = M ? [] : [...document.querySelectorAll('.btn,.sq')].map(el => ({ el, x: 0, y: 0 }));
-function extras(dt, vel, H, W) {
-  const v = clamp(vel / 2500, -1.5, 1.5);
-  const sp = (M ? 60 : 90) * (1 + Math.abs(v) * 4);
-  const w1 = tr1.offsetWidth / 2, w2 = tr2.offsetWidth / 2;
-  o1 = (o1 - sp * dt * (v < 0 ? -1 : 1)) % w1; if (o1 > 0) o1 -= w1;
-  o2 = (o2 + sp * dt * (v < 0 ? -1 : 1)) % w2; if (o2 > 0) o2 -= w2;
-  skew += (v * -6 - skew) * Math.min(1, dt * 6);
-  tr1.style.transform = `translate3d(${o1}px,0,0) skewX(${skew}deg)`;
-  tr2.style.transform = `translate3d(${o2}px,0,0) skewX(${skew}deg)`;
-  const top = el => el.offsetTop - sy;
-  $('prog').style.opacity = top($('bands')) < H * .9 ? 0 : 1;
-  if (maniAt < 0 && top($('mani')) < H * .7) maniAt = T;
-  if (maniAt >= 0) { const t = T - maniAt;
-    $('maniH').querySelectorAll('i').forEach((el, i) => el.style.transform = `translateY(${(1 - ease((t - i * .12) / .9)) * 105}%)`);
-    $('maniS').style.opacity = ease((t - .6) / .8); }
-  if (footAt < 0 && top($('foot')) < H * .8) footAt = T;
-  if (footAt >= 0) $('bigW').firstChild.style.transform = `translateY(${(1 - ease((T - footAt) / 1.1)) * 100}%)`;
-  mags.forEach(m => { const r = m.el.getBoundingClientRect(); const cx = r.left + r.width / 2 - m.x, cy = r.top + r.height / 2 - m.y;
-    const dx = mouse.x - cx, dy = mouse.y - cy, d = Math.hypot(dx, dy), R = 110;
-    const tx = d < R ? dx * .35 : 0, ty = d < R ? dy * .35 : 0;
-    m.x += (tx - m.x) * Math.min(1, dt * 10); m.y += (ty - m.y) * Math.min(1, dt * 10);
-    m.el.style.transform = `translate(${m.x}px,${m.y}px)`; });
-}
-
-/* trilha, ofereço/procuro, galeria, privacidade */
-const trail = $('trail'), ttrack = $('ttrack'), tits = [...document.querySelectorAll('.tit')];
-let trT = 0;
-const sizeTrail = () => { trail.style.height = innerHeight + 'px'; if (SMOOTH) $('spacer').style.height = wrap.offsetHeight + 'px'; };
-sizeTrail(); addEventListener('resize', sizeTrail); addEventListener('load', sizeTrail);
-const halves = [...document.querySelectorAll('.half')];
-let splitOn = 0; const setHalf = i => { splitOn = i; halves.forEach((h, k) => { h.classList.toggle('on', k === i); if (!M) h.style.flex = k === i ? '1.7' : '.6'; }); };
-setHalf(0);
-halves.forEach((h, k) => { h.addEventListener('mouseenter', () => setHalf(k)); h.addEventListener('click', () => setHalf(k)); });
-const how = $('how'), gtrack = $('gtrack'); let gx = 0, gv = 0, drag = null, howAt = -1, lastDrag = -99, gdir = 1;
-how.addEventListener('pointerdown', e => { drag = { x: e.clientX, gx, t: performance.now() }; how.setPointerCapture(e.pointerId); how.style.cursor = 'grabbing'; });
-how.addEventListener('pointermove', e => { if (!drag) return; const nx = drag.gx + (e.clientX - drag.x); gv = (nx - gx) / Math.max(1, performance.now() - drag.t) * 16; drag.t = performance.now(); gx = nx; });
-const endDrag = () => { drag = null; how.style.cursor = ''; lastDrag = T; }; how.addEventListener('pointerup', endDrag); how.addEventListener('pointercancel', endDrag);
-const rows = [...document.querySelectorAll('.pl-row')], pf = document.body.appendChild($('pfloat')), pimgs = [...pf.children]; let pfx = 0, pfy = 0, pfo = 0;
-const rv = [...document.querySelectorAll('#how h3, #priv h3, .half > div, .gi, .pl-row, .ttitle, .tq')].map(el => ({ el, at: -1 }));
-rv.forEach(o => { o.el.style.opacity = 0; });
-function revealAll(H) { let k = 0; rv.forEach(o => { const b = o.el.getBoundingClientRect();
-  if (o.at < 0 && b.top < H * .88 && b.bottom > 0 && b.left < innerWidth) o.at = T + (k++) * .08;
-  if (o.at >= 0) { const e = ease((T - o.at) / .9); o.el.style.opacity = e; o.el.style.translate = `0 ${(1 - e) * 40}px`; } }); }
-function extras2(dt, H, W) {
-  // trilha lateral presa
-  // trilha de fotos anda sozinha, de um lado para o outro, enquanto está na tela
-  const tr = trail.offsetTop - sy;
-  if (tr < H && tr + H > 0) trT += dt;
-  const tper = Math.max(8, (ttrack.scrollWidth - W) / 75);
-  const tp = .5 - .5 * Math.cos(trT / tper * Math.PI);
-  const maxX = ttrack.scrollWidth - W;
-  ttrack.style.transform = `translate3d(${-tp * maxX}px,0,0)`;
-  tits.forEach(el => { const r = el.getBoundingClientRect(); const c = (r.left + r.width / 2) / W - .5; el.firstChild.style.transform = `translate3d(${-c * 60 * (+el.dataset.sp) + Math.sin(T * .3 + +el.dataset.sp * 9) * 14}px,0,0) scale(${1.02 + Math.abs(c) * .06 + .03 * Math.sin(T * .25 + +el.dataset.sp * 5)})`; });
-  // galeria por arraste com inércia
-  const gmax = Math.max(0, gtrack.scrollWidth - W);
-  if (REC) { if (howAt < 0 && how.offsetTop - sy < H * .2) howAt = T; const tg = howAt < 0 ? 0 : -gmax * io((T - howAt - .6) / 4); gx += (tg - gx) * Math.min(1, dt * 4); }
-  else if (!drag) { gx += gv; gv *= Math.pow(.9, dt * 60);
-    const vis = how.offsetTop - sy < H && how.offsetTop + how.offsetHeight - sy > 0;
-    if (vis && Math.abs(gv) < .5 && T - lastDrag > 3) { gx -= dt * 40 * gdir; if (gx < -gmax) gdir = -1; if (gx > 0) gdir = 1; } }
-  if (gx > 0) gx += (0 - gx) * Math.min(1, dt * 8); if (gx < -gmax) gx += (-gmax - gx) * Math.min(1, dt * 8);
-  gtrack.style.transform = `translate3d(${gx}px,0,0)`;
-  // ofereço/procuro: no vídeo, segue o mouse
-  if ((REC || IDLE) && !M) { const r = $('split').getBoundingClientRect(); if (r.top < H * .5 && r.bottom > H * .5) { const k = mouse.x < W * .5 ? 0 : 1; if (k !== splitOn) setHalf(k); } }
-  // lista de privacidade com imagem no cursor
-  let act = -1;
-  rows.forEach((r, i) => { const b = r.getBoundingClientRect(); const on = mouse.y > b.top && mouse.y < b.bottom; r.classList.toggle('on', on); if (on && !M) act = +r.dataset.i; });
-  revealAll(H);
-  pfo += ((act >= 0 ? 1 : 0) - pfo) * Math.min(1, dt * 10);
-  pfx += (Math.max(mouse.x + 40, W * .62) - pfx) * Math.min(1, dt * 9); pfy += (mouse.y - 180 - pfy) * Math.min(1, dt * 9);
-  pf.style.opacity = pfo; pf.style.transform = `translate(${pfx}px,${pfy}px) rotate(${(mouse.x - pfx + 40) * .03}deg)`;
-  if (act >= 0) pimgs.forEach((im, i) => im.classList.toggle('on', i === act));
-}
-window.__step = dt => update(dt);
-if (!REC) { let last = performance.now(); const loop = t => { update(Math.min((t - last) / 1000, .05)); last = t; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
-</script>
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script src="assets/site.js"></script>
 </body>
 </html>
